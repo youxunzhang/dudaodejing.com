@@ -1,0 +1,31 @@
+---
+import { chapters } from '../data/chapters';
+import { getCollection } from 'astro:content';
+const chapterIndex = chapters.map(({number,title,chinese,plainEnglish,tags,slug}) => ({ type:'Chapter', number,title,chinese,plainEnglish,tags,slug:`/tao-te-ching/${slug}/` }));
+const articleIndex = (await getCollection('articles')).map(article => ({ type:'Article', title:article.data.title, plainEnglish:article.data.description, tags:article.data.tags, slug:`/articles/${article.id}/` }));
+const index = [...chapterIndex, ...articleIndex];
+---
+<div class="search-tool">
+  <label class="eyebrow" for="chapter-search">Search the text</label>
+  <input class="search" id="chapter-search" type="search" placeholder="Search Tao Te Ching..." autocomplete="off" />
+  <p class="muted hint">Try “water,” “wu wei,” “leadership,” “desire,” or “Chapter 8.”</p>
+  <div id="search-results" aria-live="polite"></div>
+</div>
+<script is:inline type="application/json" id="search-index" set:html={JSON.stringify(index)} />
+<script>
+  const field = document.querySelector<HTMLInputElement>('#chapter-search');
+  const output = document.querySelector<HTMLElement>('#search-results');
+  const node = document.querySelector<HTMLScriptElement>('#search-index');
+  const data = node ? JSON.parse(node.textContent || '[]') : [];
+  field?.addEventListener('input', () => {
+    const query = field.value.trim().toLowerCase();
+    if (!output) return;
+    if (query.length < 2) { output.innerHTML = ''; return; }
+    const normalized = query.replace('chapter ', '');
+    const hits = data.filter((c: any) => [c.number,c.title,c.chinese,c.plainEnglish,...c.tags].join(' ').toLowerCase().includes(query) || String(c.number) === normalized).slice(0,12);
+    output.innerHTML = hits.length ? `<p class="eyebrow">${hits.length} result${hits.length === 1 ? '' : 's'}</p>${hits.map((c:any)=>`<a class="result" href="${c.slug}"><strong>${c.type === 'Chapter' ? `Chapter ${c.number}: ` : ''}${c.title}</strong><span>${c.type} · ${c.plainEnglish}</span></a>`).join('')}` : '<p>No chapters or articles found. Try a broader word.</p>';
+  });
+</script>
+<style>
+  .search-tool{margin:2rem 0}.search-tool label{display:block;margin-bottom:.55rem}.hint{font-size:.83rem}.result{display:grid;gap:.2rem;padding:1rem 0;border-top:1px solid var(--line);text-decoration:none}.result span{font-size:.87rem;color:var(--muted)}
+</style>

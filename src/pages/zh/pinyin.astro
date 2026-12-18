@@ -1,0 +1,208 @@
+---
+import subtitles from '../../../public/audio/daodejing-xiaoxiao.srt?raw';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { pinyinChapters, buildPinyinTimeline } from '../../data/tao-pinyin';
+import { SITE } from '../../config';
+const timeline = buildPinyinTimeline(subtitles);
+const title = '道德经拼音版全文｜八十一章注音与普通话跟读｜读道';
+const description = '《道德经》81章逐字带声调拼音，汉字与注音上下对照。支持选章、点句朗读、慢速跟读、单章循环和连续播放，从拼音开始读懂经文。';
+const jsonLd = { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: `${SITE.url}/zh/pinyin/`, inLanguage: 'zh-CN', isPartOf: { '@type': 'WebSite', name: '读道', url: SITE.url } };
+---
+<BaseLayout title={title} description={description} lang="zh-CN" jsonLd={jsonLd}>
+  <div class="pinyin-page" data-pinyin-reader>
+    <header class="container pinyin-intro">
+      <nav class="breadcrumbs" aria-label="面包屑"><a href="/zh/">中文首页</a> · 道德经拼音</nav>
+      <p class="eyebrow">八十一章 · 带声调拼音 · 听读练习</p>
+      <h1>道德经拼音版<span>看着拼音，慢慢读。</span></h1>
+      <p class="intro-text">每个汉字都有拼音相伴。不熟悉的字，先看一眼注音；想听一句，点一下经文，跟着普通话音频一起读。</p>
+    </header>
+
+    <div class="container reader-body">
+      <section class="reader-controls" aria-label="拼音跟读控制">
+        <div class="chapter-controller">
+          <button type="button" class="button" data-previous data-needs-script disabled aria-label="上一章">← 上一章</button>
+          <label class="chapter-label">选择章节<select data-chapter-select data-needs-script disabled aria-label="选择拼音章节">{pinyinChapters.map((chapter) => <option value={chapter.number}>第{chapter.number}章 · {chapter.title}</option>)}</select></label>
+          <button type="button" class="button" data-next data-needs-script disabled aria-label="下一章">下一章 →</button>
+        </div>
+        <div class="playback-row">
+          <button type="button" class="button primary play-button" data-play data-needs-script disabled>▶ 朗读本章</button>
+          <label>语速<select data-rate data-needs-script disabled aria-label="朗读语速"><option value="0.7">0.7× 慢读</option><option value="0.85" selected>0.85× 跟读</option><option value="1">1× 正常</option><option value="1.2">1.2× 稍快</option></select></label>
+          <label>播放方式<select data-mode data-needs-script disabled aria-label="播放方式"><option value="chapter">单章朗读</option><option value="loop">单章循环</option><option value="continuous">连续朗读</option></select></label>
+          <label class="check-label"><input type="checkbox" data-show-pinyin checked /> 显示拼音</label>
+          <label class="check-label"><input type="checkbox" data-follow checked /> 跟随朗读</label>
+          <label class="text-size-label">字号<select data-size aria-label="经文字号"><option value="normal">标准</option><option value="large">大字</option></select></label>
+        </div>
+        <p class="reader-status" data-status role="status" aria-live="polite">选好章节，点击“朗读本章”开始，也可以直接点句跟读。</p>
+        <audio controls preload="none" data-audio src="/audio/daodejing-xiaoxiao.mp3" aria-label="道德经普通话朗读音频"></audio>
+        <noscript><p>当前未启用 JavaScript，以下仍可阅读全部八十一章拼音；上方音频控件可播放全文。</p></noscript>
+      </section>
+
+      <details class="chapter-directory"><summary>八十一章拼音目录</summary><nav aria-label="拼音版八十一章目录">{pinyinChapters.map((chapter) => <a href={`#chapter-${chapter.number}`} data-jump={chapter.number}>第{chapter.number}章</a>)}</nav></details>
+
+      <div class="pinyin-chapters" data-chapters>
+        {pinyinChapters.map((chapter) => (
+          <article class="pinyin-chapter" id={`chapter-${chapter.number}`} data-chapter={chapter.number} aria-labelledby={`title-${chapter.number}`}>
+            <header class="chapter-heading"><div><p class="eyebrow">{chapter.number <= 37 ? '道经' : '德经'} · 第 {chapter.number} / 81 章</p><h2 id={`title-${chapter.number}`}>第{chapter.number}章 · {chapter.title}</h2></div><a href={`/zh/daodejing/${chapter.number}/`} data-meaning-link>原文注释与译文 ↗</a></header>
+            <div class="pinyin-text" lang="zh-Hant">
+              {chapter.segments.map((segment) => (
+                <button type="button" class="pinyin-line" data-segment={segment.index} aria-label={`从此句朗读：${segment.text}`}>
+                  {segment.tokens.map((token) => token.reading ? <ruby>{token.character}<rp>（</rp><rt aria-hidden="true" lang="zh-Latn">{token.reading}</rt><rp>）</rp></ruby> : <span class="punctuation">{token.character}</span>)}
+                </button>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+      <nav class="bottom-nav" aria-label="拼音章节翻页"><button type="button" class="button" data-previous data-needs-script disabled>← 上一章</button><a class="button" href="/zh/daodejing/">原文译文目录</a><button type="button" class="button" data-next data-needs-script disabled>下一章 →</button></nav>
+      <aside class="reading-note"><h2>拼音与跟读说明</h2><p>原文沿用本站王弼通行本听读文本，保留繁体。拼音采用现代普通话字音，标注本调；朗读时“一、不”等字的变调可能与标注不同。古文多音字有不同读法，本站对常见词句另作读音整理，完整注音仍属于辅助阅读稿。</p><p>点击经句可从该句附近开始播放，当前句随音频高亮；句内位置按字幕时间估算。音频为本站已有的普通话合成朗读，适合辅助跟读。</p><div class="button-row"><a href="/daodejing/">全文听读 →</a><a href="/tools/tao-image-maker/">制作带拼音经文图 →</a></div></aside>
+    </div>
+  </div>
+  <script is:inline type="application/json" id="pinyin-timeline" set:html={JSON.stringify(timeline)} />
+</BaseLayout>
+
+<script>
+  interface AudioTimeline { segments: { chapter: number; start: number }[]; chapters: { number: number; start: number; end: number }[]; duration: number; }
+  const root = document.querySelector<HTMLElement>('[data-pinyin-reader]');
+  if (root) initializeReader(root);
+
+  function initializeReader(root: HTMLElement) {
+    const timeline = JSON.parse(document.getElementById('pinyin-timeline')!.textContent!) as AudioTimeline;
+    const audio = root.querySelector<HTMLAudioElement>('[data-audio]')!;
+    const select = root.querySelector<HTMLSelectElement>('[data-chapter-select]')!;
+    const play = root.querySelector<HTMLButtonElement>('[data-play]')!;
+    const rate = root.querySelector<HTMLSelectElement>('[data-rate]')!;
+    const mode = root.querySelector<HTMLSelectElement>('[data-mode]')!;
+    const follow = root.querySelector<HTMLInputElement>('[data-follow]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const chapters = Array.from(root.querySelectorAll<HTMLElement>('[data-chapter]'));
+    const lines = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-segment]'));
+    const previous = root.querySelectorAll<HTMLButtonElement>('[data-previous]');
+    const next = root.querySelectorAll<HTMLButtonElement>('[data-next]');
+    let chapterNumber = 1;
+    let activeSegment = -1;
+    let requestId = 0;
+    let boundaryTimer: ReturnType<typeof setTimeout> | undefined;
+    let seekingFromControls = false;
+
+    const validChapter = (number: number) => Number.isInteger(number) && number >= 1 && number <= chapters.length;
+    function highlight(index: number, scroll = false) {
+      if (index === activeSegment) return;
+      if (activeSegment >= 0) { lines[activeSegment].classList.remove('is-current'); lines[activeSegment].removeAttribute('aria-current'); }
+      activeSegment = index;
+      const line = lines[index];
+      line.classList.add('is-current'); line.setAttribute('aria-current', 'true');
+      if (scroll && follow.checked) {
+        const bounds = line.getBoundingClientRect();
+        if (bounds.top < 80 || bounds.bottom > window.innerHeight - 45) line.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      }
+    }
+    function showChapter(number: number, updateUrl = true) {
+      if (!validChapter(number)) return;
+      chapterNumber = number;
+      chapters.forEach((chapter) => { chapter.hidden = Number(chapter.dataset.chapter) !== number; });
+      select.value = String(number);
+      previous.forEach((button) => { button.disabled = number === 1; });
+      next.forEach((button) => { button.disabled = number === chapters.length; });
+      root.querySelectorAll<HTMLAnchorElement>('[data-jump]').forEach((link) => {
+        if (Number(link.dataset.jump) === number) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+      if (updateUrl) history.replaceState(null, '', `${location.pathname}${location.search}#chapter-${number}`);
+    }
+    function updatePlayState() {
+      play.textContent = audio.paused ? '▶ 朗读本章' : 'Ⅱ 暂停朗读';
+      play.setAttribute('aria-label', audio.paused ? '朗读本章' : '暂停朗读');
+    }
+    function stop() { requestId++; audio.pause(); clearTimeout(boundaryTimer); }
+    function chooseChapter(number: number) {
+      if (!validChapter(number)) return;
+      stop(); showChapter(number);
+      highlight(timeline.segments.findIndex((segment) => segment.chapter === number));
+      status.textContent = `已选择第${number}章，点击朗读或选择经句开始。`;
+    }
+    async function startAt(index: number) {
+      const target = timeline.segments[index];
+      if (!target) return;
+      stop(); const pending = requestId;
+      showChapter(target.chapter); highlight(index);
+      status.textContent = '正在准备朗读…';
+      seekingFromControls = true;
+      try {
+        audio.currentTime = target.start;
+        audio.playbackRate = Number(rate.value);
+        await audio.play();
+        if (pending !== requestId) return;
+        status.textContent = `正在朗读第${chapterNumber}章 · ${rate.value}×，可跟着拼音轻声读。`;
+        scheduleBoundary();
+      } catch {
+        if (pending === requestId) { status.textContent = '音频未能播放，请检查网络后再次点击朗读。'; updatePlayState(); }
+      } finally { if (pending === requestId) seekingFromControls = false; }
+    }
+    function handleBoundary() {
+      if (mode.value === 'continuous' || audio.paused) return;
+      const end = timeline.chapters[chapterNumber - 1].end;
+      if (audio.currentTime < end - .015) { scheduleBoundary(); return; }
+      if (mode.value === 'loop') void startAt(timeline.segments.findIndex((segment) => segment.chapter === chapterNumber));
+      else { stop(); status.textContent = `第${chapterNumber}章朗读完成，可以再读一次或选择下一章。`; }
+    }
+    function scheduleBoundary() {
+      clearTimeout(boundaryTimer);
+      if (!audio.paused && mode.value !== 'continuous') {
+        const remaining = timeline.chapters[chapterNumber - 1].end - audio.currentTime;
+        boundaryTimer = setTimeout(handleBoundary, Math.max(15, remaining * 1000 / audio.playbackRate));
+      }
+    }
+    play.addEventListener('click', () => {
+      if (!audio.paused) { stop(); status.textContent = `已暂停第${chapterNumber}章，再次点击可继续。`; return; }
+      const chapter = timeline.chapters[chapterNumber - 1];
+      if (audio.currentTime >= chapter.start && audio.currentTime < chapter.end - .1) {
+        void audio.play().then(() => { status.textContent = `正在朗读第${chapterNumber}章。`; scheduleBoundary(); }).catch(() => { status.textContent = '音频未能播放，请再次点击朗读。'; });
+      } else void startAt(timeline.segments.findIndex((segment) => segment.chapter === chapterNumber));
+    });
+    select.addEventListener('change', () => chooseChapter(Number(select.value)));
+    previous.forEach((button) => button.addEventListener('click', () => chooseChapter(chapterNumber - 1)));
+    next.forEach((button) => button.addEventListener('click', () => chooseChapter(chapterNumber + 1)));
+    root.querySelectorAll<HTMLAnchorElement>('[data-jump]').forEach((link) => link.addEventListener('click', (event) => {
+      event.preventDefault(); chooseChapter(Number(link.dataset.jump));
+      root.querySelector<HTMLDetailsElement>('.chapter-directory')!.open = false;
+      chapters[chapterNumber - 1].scrollIntoView({ block: 'start' });
+    }));
+    lines.forEach((line) => line.addEventListener('click', () => void startAt(Number(line.dataset.segment))));
+    root.querySelector<HTMLInputElement>('[data-show-pinyin]')!.addEventListener('change', (event) => root.classList.toggle('hide-pinyin', !(event.target as HTMLInputElement).checked));
+    root.querySelector<HTMLSelectElement>('[data-size]')!.addEventListener('change', (event) => root.classList.toggle('large-text', (event.target as HTMLSelectElement).value === 'large'));
+    rate.addEventListener('change', () => { audio.playbackRate = Number(rate.value); scheduleBoundary(); });
+    mode.addEventListener('change', scheduleBoundary);
+    audio.addEventListener('play', updatePlayState);
+    audio.addEventListener('pause', () => { clearTimeout(boundaryTimer); updatePlayState(); });
+    audio.addEventListener('seeked', scheduleBoundary);
+    audio.addEventListener('timeupdate', () => {
+      if (seekingFromControls) return;
+      if (mode.value !== 'continuous' && audio.currentTime >= timeline.chapters[chapterNumber - 1].end) { handleBoundary(); return; }
+      // A paused chapter selection should not be overwritten by the previous audio position.
+      if (audio.paused) return;
+      let low = 0, high = timeline.segments.length - 1;
+      while (low < high) { const middle = Math.ceil((low + high) / 2); if (timeline.segments[middle].start <= audio.currentTime) low = middle; else high = middle - 1; }
+      const number = timeline.segments[low].chapter;
+      if (number !== chapterNumber) { showChapter(number); status.textContent = `正在朗读第${number}章。`; }
+      highlight(low, true);
+    });
+    audio.addEventListener('ended', () => {
+      if (mode.value === 'loop') void startAt(timeline.segments.findIndex((segment) => segment.chapter === chapterNumber));
+      else { stop(); status.textContent = mode.value === 'continuous' ? '八十一章朗读完成。' : `第${chapterNumber}章朗读完成。`; }
+    });
+    audio.addEventListener('error', () => { stop(); status.textContent = '音频加载失败，拼音仍可阅读，请检查网络后重试。'; });
+    const readHash = () => { const value = Number(location.hash.match(/^#chapter-(\d+)$/)?.[1]); chooseChapter(validChapter(value) ? value : 1); };
+    window.addEventListener('hashchange', readHash);
+    window.addEventListener('pagehide', stop);
+    root.querySelectorAll<HTMLButtonElement | HTMLSelectElement>('[data-needs-script]').forEach((element) => { element.disabled = false; });
+    root.classList.add('enhanced');
+    audio.playbackRate = Number(rate.value);
+    readHash();
+  }
+</script>
+
+<style>
+  .pinyin-intro{padding-bottom:2rem}.pinyin-intro h1{font-size:clamp(2.3rem,5vw,4.1rem);line-height:1.2;margin:.5rem 0 1.2rem}.pinyin-intro h1 span{display:block;font-size:.62em;color:var(--red);margin-top:.65rem}.intro-text{max-width:700px;color:var(--muted);margin-bottom:0}.reader-body{max-width:1020px;padding-bottom:4rem}.reader-controls{padding:clamp(1rem,3vw,1.6rem);border:1px solid var(--line);background:var(--paper-deep)}.chapter-controller{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1rem;align-items:end}.chapter-label{display:grid;gap:.4rem}.reader-controls label{font:600 .75rem/1.5 var(--sans);color:var(--muted)}.reader-controls select{min-height:44px;border:1px solid var(--line);padding:.5rem .65rem;background:var(--white);color:var(--ink);font:600 .8rem/1.4 var(--sans);max-width:100%}.chapter-label select{width:100%}.playback-row{display:flex;flex-wrap:wrap;gap:.8rem 1rem;align-items:end;margin-top:1.25rem}.playback-row>label:not(.check-label){display:grid;gap:.35rem}.play-button{min-width:145px}.check-label{display:flex;align-items:center;gap:.3rem;min-height:44px}.check-label input{accent-color:var(--red);width:17px;height:17px}.reader-status{margin:1rem 0 0;color:var(--muted);font:400 .8rem/1.7 var(--sans);min-height:1.7em}.reader-controls audio{display:block;width:100%;margin-top:1rem}.enhanced .reader-controls audio{display:none}.button:disabled{opacity:.4;cursor:default}.chapter-directory{border:1px solid var(--line);margin:1rem 0 2rem;background:rgba(255,253,250,.45)}.chapter-directory summary{padding:.8rem 1rem;cursor:pointer;font:650 .83rem/1.5 var(--sans)}.chapter-directory nav{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.4rem;padding:1rem;border-top:1px solid var(--line)}.chapter-directory a{display:grid;place-items:center;min-height:40px;border:1px solid var(--line);text-decoration:none;font:600 .75rem/1.3 var(--sans)}.chapter-directory a[aria-current]{background:var(--red);color:white;border-color:var(--red)}.pinyin-chapter{padding:clamp(1rem,3vw,2.2rem);background:rgba(255,253,250,.6);border:1px solid var(--line);border-top:3px solid var(--red);margin-bottom:1.5rem;scroll-margin-top:1rem}.pinyin-chapter[hidden]{display:none}.chapter-heading{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;align-items:center;margin-bottom:1.8rem;padding-bottom:1.25rem;border-bottom:1px solid var(--line)}.chapter-heading .eyebrow{margin-bottom:.6rem}.chapter-heading h2{margin:0;font-size:clamp(1.3rem,3vw,1.9rem);line-height:1.5}.chapter-heading>a{font:600 .75rem/1.5 var(--sans);color:var(--red)}.pinyin-text{font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-size:clamp(1.4rem,2.6vw,1.8rem)}.pinyin-line{display:block;width:100%;text-align:left;font:inherit;line-height:2.7;min-height:65px;padding:.5rem .6rem;margin:.25rem 0;border:1px solid transparent;background:transparent;color:var(--ink);border-radius:3px;cursor:pointer;overflow-wrap:anywhere}.pinyin-line:hover{background:var(--paper-deep)}.pinyin-line.is-current{border-color:#cbb6a0;background:#efe5d2;box-shadow:inset 3px 0 var(--red)}ruby{ruby-align:center;margin-inline:.12em}rt{font:500 .48em/1.5 var(--sans);color:var(--red);letter-spacing:0;padding:0 .12em}.punctuation{letter-spacing:0}.hide-pinyin rt,.hide-pinyin rp{display:none}.hide-pinyin .pinyin-line{line-height:2}.large-text .pinyin-text{font-size:clamp(1.8rem,3.3vw,2.3rem)}.bottom-nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.7rem;margin:1.5rem 0 3rem}.reading-note{border-top:1px solid var(--line);padding-top:1.5rem;color:var(--muted)}.reading-note h2{font-size:1.2rem;margin:.3rem 0 1rem;color:var(--ink)}.reading-note p{font-size:.85rem}.reading-note .button-row{font:600 .8rem/1.5 var(--sans)}
+  @media(max-width:680px){.chapter-controller{grid-template-columns:1fr 1fr;gap:.6rem}.chapter-label{grid-column:1/-1;grid-row:1}.playback-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}.play-button{grid-column:1/-1}.playback-row select{width:100%}.chapter-directory nav{grid-template-columns:repeat(6,minmax(0,1fr));padding:.65rem}.pinyin-line{padding-inline:.25rem}.bottom-nav{display:grid;grid-template-columns:1fr 1fr}.bottom-nav>a{grid-row:2;grid-column:1/-1}.chapter-heading{margin-bottom:1.3rem}.reader-status{font-size:.75rem}}
+  @media(max-width:380px){.chapter-directory nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>

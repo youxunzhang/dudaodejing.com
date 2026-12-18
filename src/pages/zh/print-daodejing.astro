@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PrintableBook from '../../components/PrintableBook.astro';
+import { SITE } from '../../config';
+import { readerTexts } from '../../data/reader-texts';
+import { taoImageChapters } from '../../data/tao-image-chapters';
+
+const title = '道德经全文打印版｜81章简体、繁体可打印 PDF｜读道';
+const description = '《道德经》81章全文打印版，支持简体与繁体切换，可选择双栏省纸、单栏标准或每章单独一页，并可直接打印或保存为 PDF。';
+const printChapters = taoImageChapters.map((chapter, index) => ({
+  number: chapter.number,
+  body: chapter.text,
+  alternateBody: readerTexts[index],
+}));
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: `${SITE.url}/zh/print-daodejing/`, inLanguage: 'zh-CN' },
+  { '@context': 'https://schema.org', '@type': 'Book', name: '道德经八十一章打印版', author: { '@type': 'Person', name: '老子' }, inLanguage: 'zh-CN', url: `${SITE.url}/zh/print-daodejing/` },
+];
+---
+
+<BaseLayout title={title} description={description} lang="zh-CN" jsonLd={jsonLd} alternates={[{ lang: 'en', href: '/print-tao-te-ching/' }, { lang: 'zh-CN', href: '/zh/print-daodejing/' }]}>
+  <PrintableBook
+    lang="zh-CN"
+    eyebrow="八十一章 · 完整打印版"
+    heading="《道德经》全文打印版"
+    introduction="一次排好全部八十一章，可切换简体或繁体，并选择双栏省纸、单栏标准或每章单独一页。点击打印后，也可以在浏览器中选择“另存为 PDF”。"
+    editionNote="王弼通行本整理稿 · 标点为现代编辑整理"
+    chapters={printChapters}
+    homeHref="/zh/"
+    homeLabel="中文首页"
+    primaryLabel="简体字"
+    alternateLabel="繁体字"
+  />
+</BaseLayout>

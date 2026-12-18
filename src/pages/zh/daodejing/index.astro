@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ChineseChapterDirectory from '../../../components/ChineseChapterDirectory.astro';
+import { readingChapters } from '../../../data/tao-reading';
+import { SITE } from '../../../config';
+const title = '道德经全文81章｜原文翻译、注释与拼音 · 读道';
+const description = '在线阅读《道德经》完整81章：原文、白话翻译、词语注释、简体拼音及王弼、苏辙古注。每章可对照王弼本、河上公本和帛书合校本，并跳转本章朗读。';
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description,
+  url: `${SITE.url}/zh/daodejing/`, inLanguage: 'zh-CN',
+  mainEntity: { '@type': 'ItemList', numberOfItems: 81, itemListElement: readingChapters.map((chapter) => ({
+    '@type': 'ListItem', position: chapter.number, name: `第${chapter.number}章 · ${chapter.title}`, url: `${SITE.url}${chapter.href}`,
+  })) },
+};
+---
+<BaseLayout title={title} description={description} lang="zh-CN" jsonLd={jsonLd}>
+  <header class="directory-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑"><a href="/zh/">中文首页</a> · 原文译文</nav>
+      <p class="eyebrow">八十一章 · 原文、注释与译文</p>
+      <h1>读原文，<br />也读历代的理解。</h1>
+      <p class="intro">从一句经文开始，在白话译文中理解字句，再与王弼、苏辙的注解相互参照。每一章，都是一个可以慢慢读的页面。</p>
+      <div class="button-row"><a class="button primary" href="/zh/daodejing/1/">从第一章开始读 →</a><a class="button" href="#directory">浏览八十一章</a></div>
+      <div class="contents-labels" aria-label="每章内容"><span>原文</span><span>注释</span><span>译文</span><span>王弼本 · 河上公本 · 帛书合校本对照</span><span>王弼《道德经注》</span><span>苏辙《老子解》</span></div>
+    </div>
+  </header>
+  <section class="section" id="directory" aria-labelledby="directory-title">
+    <div class="container">
+      <div class="directory-heading"><div><p class="eyebrow">全文目录</p><h2 id="directory-title">道经与德经</h2></div><p>第 1—37 章为道经，第 38—81 章为德经</p></div>
+      <ChineseChapterDirectory />
+    </div>
+  </section>
+  <section class="section sources" id="sources">
+    <div class="reading"><p class="eyebrow">阅读与版本说明</p><h2>译文与古注，彼此参照。</h2>
+      <p>本页按通行的八十一章顺序编排，经文与王弼注本对应。古代文本的传本、用字和断句存在差异，苏辙所引经句也可能与王弼本不同；各家注本分别保留，不强行合并。</p>
+      <p>白话译文和词语注释为本站重新整理撰写的阅读稿，由 AI 辅助编写，尚未经逐字学术审校；对有争议的词句尽量标明所取读法。译文供理解和对读，不替代原文。</p>
+      <p>古代注本为公有领域作品。王弼《道德经注》取自<a href="https://zh.wikisource.org/wiki/道德經_(王弼本)" target="_blank" rel="noopener noreferrer">维基文库王弼本录文</a>，保留繁体；苏辙《老子解》及栏目结构参考<a href="https://www.daodejing.org/5.html" target="_blank" rel="noopener noreferrer">道德经网第五章</a>及对应各章，未转载其现代译文与现代注释。</p>
+      <div class="button-row"><a class="button" href="/zh/compare/">比较不同经文版本</a><a class="button" href="/daodejing/">听全文朗读</a></div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .directory-hero{padding:0 0 clamp(2.5rem,5vw,4rem);border-bottom:1px solid var(--line);background:linear-gradient(135deg,var(--paper),#ece3d3)}.directory-hero h1{max-width:900px;font-size:clamp(2.6rem,6vw,4.8rem);line-height:1.2;margin:.4rem 0 1.3rem}.intro{max-width:690px;color:var(--muted);font-size:1.1rem}.contents-labels{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:2rem}.contents-labels span{padding:.4rem .65rem;border:1px solid var(--line);font:600 .75rem/1.3 var(--sans);color:var(--red)}.directory-heading{display:flex;justify-content:space-between;align-items:end;gap:1rem;margin-bottom:1.5rem}.directory-heading h2{margin:.25rem 0}.directory-heading>p{color:var(--muted);font:500 .8rem/1.6 var(--sans);margin:0}.sources{background:var(--paper-deep)}.sources h2{margin-top:.4rem}.sources p:not(.eyebrow){color:var(--muted)}
+  @media(max-width:620px){.directory-heading{align-items:start;flex-direction:column}.intro{font-size:1rem}.directory-hero .button-row{display:grid;grid-template-columns:1fr}}
+</style>

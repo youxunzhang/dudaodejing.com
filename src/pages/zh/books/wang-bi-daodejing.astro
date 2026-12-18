@@ -1,0 +1,142 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { SITE } from '../../../config';
+
+const pageCount = 82;
+const pages = Array.from({ length: pageCount }, (_, index) => index + 1);
+const title = '《老子道德经二卷》王弼注影印本在线阅读｜读道';
+const description = '在线翻阅《老子道德经二卷》王弼注影印本，共82页。据集唐字本景刊，繁体竖排；支持手机逐页阅读，并提供原PDF下载。';
+const bookUrl = `${SITE.url}/zh/books/wang-bi-daodejing/`;
+const pdfUrl = `${SITE.url}/books/wang-bi-daodejing/wang-bi-daodejing-facsimile.pdf`;
+const coverUrl = `${SITE.url}/images/books/wang-bi-daodejing/pages/page-003.webp`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Book',
+  name: '老子道德经二卷',
+  alternateName: '集唐字老子道德经注',
+  author: { '@type': 'Person', name: '老子' },
+  contributor: { '@type': 'Person', name: '王弼', description: '注' },
+  inLanguage: 'zh-Hant',
+  bookFormat: 'https://schema.org/EBook',
+  numberOfPages: pageCount,
+  isAccessibleForFree: true,
+  url: bookUrl,
+  image: coverUrl,
+  associatedMedia: {
+    '@type': 'MediaObject',
+    contentUrl: pdfUrl,
+    encodingFormat: 'application/pdf',
+  },
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang="zh-Hant"
+  image="/images/books/wang-bi-daodejing/pages/page-003.webp"
+  jsonLd={jsonLd}
+>
+  <section class="book-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑导航"><a href="/zh/">中文首页</a> / 古籍影印 / 老子道德经二卷</nav>
+      <div class="book-intro">
+        <figure class="cover-frame">
+          <img
+            src="/images/books/wang-bi-daodejing/pages/page-003.webp"
+            width="960"
+            height="790"
+            alt="《老子道德经二卷》王弼注第一章影印页"
+            fetchpriority="high"
+          />
+        </figure>
+        <div class="book-copy">
+          <p class="eyebrow">古籍影印 · 在线阅览</p>
+          <h1>老子道德经二卷</h1>
+          <p class="subtitle">魏王弼注 · 据集唐字本景刊</p>
+          <p class="lead">保留古籍原貌，按影印本顺序逐页展示。全书共 82 页，可在电脑或手机上连续翻阅。</p>
+          <dl class="book-meta">
+            <div><dt>题名</dt><dd>集唐字老子道德经注</dd></div>
+            <div><dt>著者</dt><dd>老子撰，魏王弼注</dd></div>
+            <div><dt>版式</dt><dd>繁体竖排，影印图像</dd></div>
+            <div><dt>页数</dt><dd>82 页</dd></div>
+          </dl>
+          <div class="button-row">
+            <a class="button primary" href="#reader">开始在线阅读</a>
+            <a class="button" href="/books/wang-bi-daodejing/wang-bi-daodejing-facsimile.pdf" download>下载原 PDF（约 22 MB）</a>
+          </div>
+          <p class="edition-note">本站仅做影印展示，不改字、不加现代标点；本页与本站整理版《道德经》正文相互独立。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reader-section" id="reader" aria-labelledby="reader-title">
+    <div class="reader-heading reading">
+      <p class="eyebrow">全书影印</p>
+      <h2 id="reader-title">逐页阅读</h2>
+      <p>古籍为竖排版式，请按每页由右向左阅读。页面图片会随阅读进度加载；点击任一页可单独打开大图，放大查看。</p>
+    </div>
+
+    <div class="reader-toolbar" aria-label="阅读工具">
+      <label for="page-jump">跳至</label>
+      <select id="page-jump">
+        {pages.map((page) => <option value={`page-${String(page).padStart(3, '0')}`}>第 {page} 页</option>)}
+      </select>
+      <span>共 {pageCount} 页</span>
+      <a href="#main">返回顶部 ↑</a>
+    </div>
+
+    <div class="facsimile-pages">
+      {pages.map((page) => {
+        const paddedPage = String(page).padStart(3, '0');
+        return (
+          <figure class="facsimile-page" id={`page-${paddedPage}`}>
+            <a
+              href={`/images/books/wang-bi-daodejing/pages/page-${paddedPage}.webp`}
+              target="_blank"
+              rel="noopener"
+              aria-label={`单独打开影印本第${page}页大图`}
+            >
+              <img
+                src={`/images/books/wang-bi-daodejing/pages/page-${paddedPage}.webp`}
+                width="960"
+                height={page === 1 || page === 82 ? 1579 : 790}
+                alt={`《老子道德经二卷》王弼注影印本第${page}页`}
+                loading={page <= 2 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            </a>
+            <figcaption>第 {page} / {pageCount} 页</figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="section source-section">
+    <div class="reading prose">
+      <p class="eyebrow">版本说明</p>
+      <h2>关于这部影印本</h2>
+      <p>书名页可见“集唐字老子道德经注”“古逸丛书之六”“遵义黎庶昌氏校刊”等题记。本站依据现有影印文件的顺序展示，便于对照字形、版式与王弼注文。</p>
+      <p>影印图像不具备可靠的全文检索文本层。如需按章节阅读、听全文朗读或制作带拼音经文图片，可继续使用本站的现代阅读工具。</p>
+      <div class="button-row">
+        <a class="button" href="/daodejing/#directory">查看八十一章原文</a>
+        <a class="button" href="/daodejing/">听五千言全文朗读</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const pageJump = document.querySelector<HTMLSelectElement>('#page-jump');
+  pageJump?.addEventListener('change', () => {
+    document.getElementById(pageJump.value)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+</script>
+
+<style>
+  .book-hero{padding:1rem 0 clamp(3rem,7vw,6rem)}.book-intro{display:grid;grid-template-columns:minmax(250px,390px) minmax(0,1fr);gap:clamp(2rem,6vw,6rem);align-items:center}.cover-frame{margin:0;padding:clamp(.55rem,1.2vw,1rem);background:#d8d0bf;border:1px solid #beb4a2;box-shadow:0 22px 50px rgba(41,36,27,.16);transform:rotate(-.45deg)}.cover-frame img{display:block;width:100%;height:auto}.book-copy h1{margin:.18em 0 .1em;font-size:clamp(2.7rem,6vw,5.3rem)}.subtitle{margin:0 0 1.35rem;color:var(--red);font-size:clamp(1.1rem,2vw,1.4rem)}.lead{max-width:650px;color:var(--muted);font-size:1.08rem}.book-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:1.7rem 0;border-top:1px solid var(--line);border-left:1px solid var(--line)}.book-meta div{padding:.75rem .9rem;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.book-meta dt{color:var(--muted);font:650 .72rem/1.3 var(--sans)}.book-meta dd{margin:.22rem 0 0}.edition-note{margin:1.25rem 0 0;color:var(--muted);font-size:.84rem}.reader-section{padding:clamp(3.5rem,7vw,6.5rem) 0;background:#ddd4c2;border-top:1px solid var(--line)}.reader-heading{text-align:center}.reader-heading h2{margin:.25rem 0 .5rem}.reader-heading p:last-child{color:#5d5a52}.reader-toolbar{position:sticky;top:.7rem;z-index:5;display:flex;align-items:center;justify-content:center;gap:.65rem;width:min(720px,calc(100% - 2.25rem));margin:2rem auto 1.25rem;padding:.65rem .8rem;background:rgba(37,40,36,.94);color:white;box-shadow:0 8px 24px rgba(0,0,0,.16);font:600 .77rem/1.2 var(--sans);backdrop-filter:blur(8px)}.reader-toolbar select{min-height:38px;padding:.35rem 2rem .35rem .65rem;border:1px solid rgba(255,255,255,.35);background:#fff;color:var(--ink)}.reader-toolbar span{color:rgba(255,255,255,.68)}.reader-toolbar a{margin-left:auto;color:white;text-decoration:none}.facsimile-pages{display:grid;gap:clamp(1.5rem,4vw,3.5rem);width:min(780px,calc(100% - 2.25rem));margin-inline:auto}.facsimile-page{scroll-margin-top:5.5rem;margin:0}.facsimile-page>a{display:block;cursor:zoom-in}.facsimile-page img{display:block;width:100%;height:auto;background:#eee8db;box-shadow:0 16px 42px rgba(48,40,29,.2)}.facsimile-page figcaption{text-align:center;padding:.6rem;color:#625d54;font:600 .72rem/1.3 var(--sans)}.source-section{background:var(--paper)}.source-section h2{margin-top:.35rem}.source-section p{color:var(--muted)}
+  @media(max-width:760px){.book-intro{grid-template-columns:1fr}.cover-frame{width:min(78vw,360px);margin-inline:auto}.book-copy{text-align:center}.book-copy .button-row{justify-content:center}.book-meta{text-align:left}.reader-toolbar{top:.35rem}.facsimile-pages{width:min(100% - 1rem,780px)}}
+  @media(max-width:470px){.book-meta{grid-template-columns:1fr}.book-copy .button-row{display:grid}.reader-toolbar{justify-content:flex-start;width:calc(100% - 1rem);gap:.45rem}.reader-toolbar span{display:none}.reader-toolbar a{font-size:.7rem}.reader-toolbar select{min-width:118px}.facsimile-pages{width:100%;gap:1rem}.facsimile-page figcaption{padding:.45rem}}
+</style>

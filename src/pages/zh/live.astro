@@ -1,0 +1,61 @@
+---
+import { readFile } from 'node:fs/promises';
+import * as OpenCC from 'opencc-js';
+import { SITE } from '../../config';
+import { readerTexts } from '../../data/reader-texts';
+import { buildLiveReading } from '../../data/live-reading';
+import '../../styles/live-reading.css';
+const reading=buildLiveReading(readerTexts,await readFile(new URL('../../../public/audio/daodejing-xiaoxiao.srt',import.meta.url),'utf8'));
+const simplify=OpenCC.Converter({from:'t',to:'cn'});
+const data={...reading,simplified:reading.segments.map(segment=>simplify(segment.text))};
+const title='道德经直播循环朗读｜81章大字同步播放 · 读道';
+const description='专为手机拍摄电脑直播设计的道德经循环朗读页面：81章连续循环、同步大字经文、竖屏取景、横屏全屏、简繁切换与字号调节。';
+const canonical=`${SITE.url}/zh/live/`;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title><meta name="description" content={description} />
+    <link rel="canonical" href={canonical} /><link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:type" content="website" /><meta property="og:url" content={canonical} /><meta property="og:image" content={`${SITE.url}/og-daodejing.png`} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,description,url:canonical,inLanguage:'zh-CN'})} />
+  </head>
+  <body>
+    <header class="studio-header"><a class="studio-brand" href="/zh/"><span>道</span> 读道</a><h1>道德经 · 直播循环朗读</h1><a href="/daodejing/">普通朗读页 ↗</a></header>
+    <main class="studio" id="studio">
+      <aside class="console" aria-label="直播播放控制">
+        <p class="console-kicker">先调好画面，再开始共读</p><h2>让经文留在镜头中央。</h2>
+        <p class="console-intro">手机竖着对准右侧纸色区域。文字按声音换页，当前句以朱色标出。</p>
+        <button class="start" id="live-play" type="button">▶ 开始循环共读</button>
+        <p class="player-status" id="live-status" role="status">准备就绪 · 点击开始播放</p>
+        <div class="chapter-controls"><button type="button" id="live-prev" aria-label="上一章">←</button><label class="sr-only" for="live-chapter">选择章节</label><select id="live-chapter">{readerTexts.map((_,index)=><option value={index}>第 {index+1} 章 / 81</option>)}</select><button type="button" id="live-next" aria-label="下一章">→</button></div>
+        <label class="control-label" for="live-progress">全文进度 <output id="live-time">00:00 / 29:27</output></label><input id="live-progress" type="range" min="0" max="1767" value="0" step="0.1" aria-label="全文朗读进度" />
+        <div class="control-grid"><label>朗读速度<select id="live-rate"><option value="0.8">0.8 倍 · 舒缓</option><option value="1" selected>1 倍 · 适中</option><option value="1.2">1.2 倍 · 稍快</option></select></label><label>经文字体<select id="live-script"><option value="simplified">简体中文</option><option value="traditional">繁体中文</option></select></label></div>
+        <label class="control-label" for="live-size">经文字号 <output id="size-label">44</output></label><input id="live-size" type="range" min="28" max="96" value="44" step="2" />
+        <p class="control-hint">字号会随取景区域自动适配，整段文字保持完整。</p>
+        <div class="control-grid"><label>取景比例<select id="live-layout"><option value="portrait">9:16 · 手机竖屏</option><option value="landscape">16:9 · 横屏铺满</option></select></label><label>画面底色<select id="live-theme"><option value="paper">温润纸色</option><option value="night">沉静夜色</option></select></label></div>
+        <label class="check"><input id="live-loop" type="checkbox" checked />81章播完，从第一章循环</label>
+        <label class="check"><input id="live-awake" type="checkbox" checked />播放时尝试保持屏幕常亮</label>
+        <button class="fullscreen-button" type="button" id="live-fullscreen">⛶ 全屏取景</button>
+        <p class="control-hint" id="fullscreen-hint">空格：播放 / 暂停 · F：全屏 · Esc：退出全屏</p>
+        <details class="setup-notes"><summary>手机拍摄小提示</summary><p>先将相机对准纸色区域，再调整距离或变焦，让画面四周保留一点余量。可降低电脑亮度，并在手机上锁定对焦与曝光。</p><p>若出现条纹或闪烁，尝试调整拍摄角度、电脑亮度或手机相机的防频闪设置，以手机实际预览为准。</p><p>朗读为普通话合成语音。<a href="/daodejing/#about">查看版本说明</a>。</p></details>
+      </aside>
+      <section class="monitor" aria-label="直播取景预览">
+        <div class="monitor-label"><span>手机镜头对准这里</span><span id="layout-label">9:16 竖屏取景</span></div>
+        <div class="screen-shell" id="live-screen" data-layout="portrait" data-theme="paper">
+          <div class="projection" id="projection">
+            <header class="projection-heading"><p>老子 · 道德经</p><div class="chapter-heading"><span class="seal" aria-hidden="true">道</span><h2 id="screen-chapter">第一章</h2></div><div class="chapter-rule"><span id="screen-position">01 / 81</span><span>慢慢读 · 静静听</span></div></header>
+            <div class="text-area" id="text-area"><p class="projection-text" id="projection-text" lang="zh-Hans">{reading.pages[0].map((index)=><span data-live-segment={index} class:list={{active:index===0}}>{data.simplified[index]}</span>)}</p></div>
+            <footer class="projection-footer"><span class="footer-rule"></span><p id="screen-mode">八十一章 · 循环共读</p><small>读道 readtao.com · 普通话合成朗读</small></footer>
+          </div>
+        </div>
+        <p class="monitor-note">全屏后只显示取景画面。留白用于避开直播平台顶部信息及底部评论区。</p>
+      </section>
+    </main>
+    <audio id="live-audio" src="/audio/daodejing-xiaoxiao.mp3" preload="metadata" loop playsinline></audio>
+    <script id="live-data" type="application/json" is:inline set:html={JSON.stringify(data)} />
+    <noscript><p class="noscript-note">同步直播画面需要启用 JavaScript。也可以<a href="/daodejing/">打开普通朗读页</a>阅读经文。</p></noscript>
+    <script src="../../scripts/live-reading.ts"></script>
+  </body>
+</html>

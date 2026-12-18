@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ChineseChapterDirectory from '../../../components/ChineseChapterDirectory.astro';
+import ChineseChapterQuotes from '../../../components/ChineseChapterQuotes.astro';
+import ChineseChapterVersions from '../../../components/ChineseChapterVersions.astro';
+import ChapterQuestions from '../../../components/ChapterQuestions.astro';
+import { readingChapters, type ReadingChapter } from '../../../data/tao-reading';
+import { annotateSimplifiedPinyin } from '../../../data/tao-simplified-pinyin';
+import { SITE } from '../../../config';
+export function getStaticPaths() {
+  return readingChapters.map((chapter) => ({ params: { chapter: String(chapter.number) }, props: { chapter } }));
+}
+const { chapter } = Astro.props as { chapter: ReadingChapter };
+const pinyinParagraphs = chapter.original.map(annotateSimplifiedPinyin);
+const previous = readingChapters[chapter.number - 2];
+const next = readingChapters[chapter.number];
+const title = `道德经第${chapter.number}章：${chapter.featuredQuote}｜原文、翻译与注释 · 读道`;
+const description = `《道德经》第${chapter.number}章“${chapter.featuredQuote}”：阅读原文、简体拼音、注释与白话译文，对照王弼本、河上公本和帛书合校本，附王弼、苏辙古注。${chapter.translation.slice(0, 40)}`;
+const sections = [['original', '原文'], ['quotes', '本章名句'], ['simplified-pinyin', '简体原文与拼音'], ['versions', '三版本对照'], ['notes', '注释'], ['translation', '译文'], ['wang-bi', '王弼《道德经注》'], ['su-zhe', '苏辙《老子解》']];
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, inLanguage: 'zh-CN', url: `${SITE.url}${chapter.href}`, author: { '@type': 'Organization', name: '读道', url: SITE.url }, isPartOf: { '@type': 'Book', name: '道德经' } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '中文首页', item: `${SITE.url}/zh/` },
+    { '@type': 'ListItem', position: 2, name: '原文译文', item: `${SITE.url}/zh/daodejing/` },
+    { '@type': 'ListItem', position: 3, name: `第${chapter.number}章`, item: `${SITE.url}${chapter.href}` },
+  ] },
+];
+---
+<BaseLayout title={title} description={description} lang="zh-CN" type="article" jsonLd={jsonLd}>
+  <div class="container"><nav class="breadcrumbs" aria-label="面包屑"><a href="/zh/">中文首页</a> · <a href="/zh/daodejing/">原文译文</a> · 第{chapter.number}章</nav></div>
+  <div class="container chapter-layout">
+    <aside class="chapter-sidebar"><p class="eyebrow">本章导读</p><nav aria-label="本章内容">{sections.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</nav><a class="all-chapters" href="/zh/daodejing/">八十一章目录 ↗</a></aside>
+    <article class="chapter-article">
+      <header class="chapter-heading">
+        <div class="chapter-tags" aria-label="本章标签">
+          <span>#道德经第{chapter.number}章</span><a href="/zh/daodejing/">#道德经</a>
+          {chapter.keywords.map((keyword) => <span class="chapter-keyword">#{keyword}</span>)}
+          <a class="chapter-quote-tag" href="#quotes" aria-label={`本章名句：${chapter.featuredQuote}`}>#{chapter.featuredQuote}</a>
+        </div>
+        <p class="eyebrow">{chapter.number <= 37 ? '道经' : '德经'} · 第 {chapter.number} / 81 章</p><h1>道德经第{chapter.number}章<span>{chapter.title}</span></h1><p>原文 · 本章名句 · 简体拼音 · 注释 · 白话译文 · 历代注解</p>
+      </header>
+      <nav class="chapter-nav chapter-nav-top" aria-label="顶部章节导航">
+        {previous ? <a href={previous.href} rel="prev">← 第{previous.number}章<br />{previous.title}</a> : <span></span>}
+        <a class="all" href="/zh/daodejing/">全部八十一章</a>
+        {next ? <a href={next.href} rel="next">第{next.number}章 →<br />{next.title}</a> : <span></span>}
+      </nav>
+      <section class="original reading-section" aria-labelledby="original"><h2 id="original"><small>01</small>原文</h2><div class="original-text">{chapter.original.map((paragraph) => <p>{paragraph}</p>)}</div><p class="source-note">经文依本页王弼注本列出；不同传本的用字、断句可能不同。</p></section>
+      <section class="reading-section" aria-labelledby="quotes">
+        <h2 id="quotes"><small>02</small>本章名句</h2>
+        <p class="quotes-intro">本章原句与白话凝练，可选作副标题，也可复制分享。</p>
+        <ChineseChapterQuotes chapterNumber={chapter.number} quotes={chapter.quotes} />
+      </section>
+      <section class="reading-section pinyin-section" aria-labelledby="simplified-pinyin">
+        <h2 id="simplified-pinyin"><small>03</small>简体原文与拼音</h2>
+        <div class="chapter-pinyin" lang="zh-Hans">
+          {pinyinParagraphs.map((tokens) => <p>{tokens.map((token) => token.reading ? <ruby>{token.character}<rp>（</rp><rt aria-hidden="true" lang="zh-Latn">{token.reading}</rt><rp>）</rp></ruby> : <span class="pinyin-punctuation">{token.character}</span>)}</p>)}
+        </div>
+        <p class="source-note">依本章原文转为简体，拼音标注普通话本调。<a href={`/zh/pinyin/#chapter-${chapter.number}`}>进入拼音跟读</a></p>
+      </section>
+      <section class="reading-section" aria-labelledby="versions"><h2 id="versions"><small>04</small>本章三版本对照</h2><ChineseChapterVersions chapterNumber={chapter.number} /></section>
+      <section class="reading-section" aria-labelledby="notes"><h2 id="notes"><small>05</small>注释</h2><dl class="word-notes">{chapter.notes.map(([term, explanation]) => <div><dt>{term}</dt><dd>{explanation}</dd></div>)}</dl></section>
+      <section class="reading-section" aria-labelledby="translation"><h2 id="translation"><small>06</small>译文</h2><div class="translation-text">{chapter.translation.split(/(?<=。)/u).filter(Boolean).map((paragraph) => <p>{paragraph}</p>)}</div><p class="source-note">本站白话阅读稿 · AI 辅助编写 · 争议词句请结合原文与两家古注对读。</p></section>
+      {[
+        { id: 'wang-bi', label: '王弼《道德经注》', number: '07', author: '魏晋 · 王弼', blocks: chapter.wangBi },
+        { id: 'su-zhe', label: '苏辙《老子解》', number: '08', author: '北宋 · 苏辙', blocks: chapter.suZhe },
+      ].map((commentary) => (
+        <section class="reading-section classical" aria-labelledby={commentary.id}>
+          <h2 id={commentary.id}><small>{commentary.number}</small>{commentary.label}</h2><p class="commentary-author">{commentary.author} · 经句与注文</p>
+          {!commentary.blocks.some((block) => block.commentary) && <p class="source-note missing-note">所据参考录文在本章只列经句，未附另行注文。</p>}
+          {commentary.blocks.map((block) => <div class="commentary-block">{block.verse && <p class="verse">{block.verse}</p>}{block.commentary && <p class="commentary-text">{block.commentary}</p>}</div>)}
+        </section>
+      ))}
+      <aside class="edition-note"><h3>本章版本与来源</h3><p>经文、两家古注按参考录文分别列出，保留注家所引经句及其用字差异。古代注本为公有领域作品；录文仍可能有传抄、标点或转录差异，尚未经逐字学术审校。</p><p>原文与王弼注：<a href={chapter.wangBiSource} target="_blank" rel="noopener noreferrer">维基文库·王弼本</a>。苏辙解参考：<a href={chapter.sourceUrl} target="_blank" rel="noopener noreferrer">道德经网·第{chapter.number}章</a>。现代词语注释与译文为本站阅读稿。<a href="/zh/daodejing/#sources">阅读说明</a></p><div class="related-links"><a href={`/daodejing/#chapter-${chapter.number}`}>听读本章 →</a><a href={`/zh/compare/?chapter=${chapter.number}`}>版本对照 →</a></div></aside>
+      <ChapterQuestions chapter={chapter.number} />
+      <nav class="chapter-nav" aria-label="前后章节">{previous ? <a href={previous.href} rel="prev">← 第{previous.number}章<br />{previous.title}</a> : <span></span>}<a class="all" href="/zh/daodejing/">全部八十一章</a>{next ? <a href={next.href} rel="next">第{next.number}章 →<br />{next.title}</a> : <span></span>}</nav>
+      <details class="chapter-picker"><summary>跳转到其他章节</summary><ChineseChapterDirectory current={chapter.number} compact /></details>
+    </article>
+  </div>
+</BaseLayout>
+<style>
+  .quotes-intro{margin:-.5rem 0 1.25rem;color:var(--muted);font-size:1rem;line-height:1.8}
+  .chapter-layout{display:grid;grid-template-columns:205px minmax(0,790px);gap:clamp(1.5rem,4vw,4rem);align-items:start;padding-bottom:4rem}.chapter-sidebar{position:sticky;top:2rem;padding-top:.4rem}.chapter-sidebar nav{display:grid;gap:.25rem;border-left:1px solid var(--line);padding-left:1rem}.chapter-sidebar nav a{padding:.55rem 0;text-decoration:none;font:600 .78rem/1.5 var(--sans)}.all-chapters{display:block;margin-top:1.5rem;color:var(--muted);font:600 .75rem/1.5 var(--sans)}.chapter-article{min-width:0}.chapter-heading{padding-bottom:2rem}.chapter-heading h1{margin:.4rem 0 1rem;font-size:clamp(2rem,4vw,3.5rem);line-height:1.3}.chapter-heading h1 span{display:block;margin-top:.6rem;color:var(--red);font-size:.6em}.chapter-heading>p:last-child{color:var(--muted);font:500 .8rem/1.6 var(--sans)}.reading-section{padding:2.4rem 0;border-top:1px solid var(--line);scroll-margin-top:1.5rem}.reading-section h2{display:flex;gap:.8rem;align-items:baseline;margin:0 0 1.5rem;font-size:clamp(1.4rem,3vw,1.9rem);line-height:1.4;scroll-margin-top:1.5rem}.reading-section h2 small{color:var(--red);font:600 .7rem/1 var(--sans);letter-spacing:.1em}.original{padding:2rem clamp(1rem,3vw,2rem);border:1px solid var(--line);border-top:3px solid var(--red);background:rgba(255,253,250,.6)}.original-text{font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-size:clamp(1.2rem,2.4vw,1.55rem);line-height:2;letter-spacing:.04em}.original-text p{margin-bottom:.65em}.source-note{color:var(--muted);font:400 .75rem/1.8 var(--sans);margin:.9rem 0 0}.word-notes{margin:0}.word-notes>div{display:grid;grid-template-columns:minmax(90px,135px) minmax(0,1fr);gap:1rem;padding:.9rem 0;border-bottom:1px dashed var(--line)}dt{font-weight:600;color:var(--red)}dd{margin:0}.translation-text{font-size:1.08rem;line-height:1.95}.translation-text p{margin-bottom:.8rem}.commentary-author{font:500 .75rem/1.5 var(--sans);color:var(--muted);margin:-.6rem 0 1.5rem}.commentary-block{margin:0 0 2rem}.commentary-block:last-child{margin-bottom:0}.verse{font-weight:700;line-height:1.9;margin:0 0 .4rem}.commentary-text{line-height:2;margin:0;color:#44473f;overflow-wrap:anywhere}.missing-note{padding:1rem;border-left:2px solid var(--red);background:var(--paper-deep);margin-bottom:1.5rem}.edition-note{background:var(--paper-deep);border:1px solid var(--line);padding:1.4rem}.edition-note h3{margin:0 0 .8rem;font-size:1rem}.edition-note p{color:var(--muted);font:400 .78rem/1.85 var(--sans)}.related-links{display:flex;flex-wrap:wrap;gap:1.25rem;font:600 .78rem/1.5 var(--sans)}.chapter-picker{border:1px solid var(--line)}.chapter-picker summary{padding:.8rem 1rem;cursor:pointer;font:600 .85rem/1.5 var(--sans)}
+  .chapter-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.1rem;font:500 .875rem/1.5 var(--sans);color:var(--red)}.chapter-tags span,.chapter-tags a{min-width:0;max-width:100%;padding:.3rem .65rem;border:1px solid var(--line);background:var(--white);text-decoration:none;overflow-wrap:anywhere}.chapter-tags a:hover{border-color:var(--red)}.chapter-tags .chapter-keyword{color:var(--green)}.chapter-tags .chapter-quote-tag{color:var(--ink)}.chapter-nav.chapter-nav-top{margin:0 0 2rem}
+  .chapter-pinyin{font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-size:clamp(1.35rem,2.4vw,1.65rem);line-height:3;overflow-wrap:anywhere}.chapter-pinyin p{margin:0 0 .8rem}.chapter-pinyin p:last-child{margin-bottom:0}.chapter-pinyin ruby{ruby-align:center;margin-inline:.15em}.chapter-pinyin rt{padding-inline:.1em;color:var(--red);font:500 .55em/1.5 var(--sans);letter-spacing:0}.pinyin-punctuation{letter-spacing:0}
+  @media(max-width:850px){.chapter-layout{grid-template-columns:1fr}.chapter-sidebar{position:static;padding:0 0 1rem;border-bottom:1px solid var(--line)}.chapter-sidebar>.eyebrow,.all-chapters{display:none}.chapter-sidebar nav{display:flex;flex-wrap:wrap;gap:.3rem 1.15rem;padding-left:0;border-left:0}.chapter-heading{padding-top:.3rem}.breadcrumbs{margin-bottom:1.5rem}}
+  @media(max-width:480px){.word-notes>div{grid-template-columns:1fr;gap:.25rem}.reading-section{padding-block:1.8rem}.original{padding-inline:1rem}.chapter-nav{margin-block:2.5rem}.chapter-heading h1{font-size:2rem}}
+</style>

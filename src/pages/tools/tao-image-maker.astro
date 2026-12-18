@@ -1,0 +1,552 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { pinyin } from 'pinyin-pro';
+import { taoImageChapters } from '../../data/tao-image-chapters';
+
+const isHanCharacter = (character: string) => /\p{Script=Han}/u.test(character);
+const chineseNumber = (value: number) => {
+  const digits = ['零','一','二','三','四','五','六','七','八','九'];
+  if (value < 10) return digits[value];
+  if (value === 10) return '十';
+  if (value < 20) return `十${digits[value - 10]}`;
+  const tens = Math.floor(value / 10);
+  const ones = value % 10;
+  return `${digits[tens]}十${ones ? digits[ones] : ''}`;
+};
+
+const preparedChapters = taoImageChapters.map((chapter) => {
+  const characters = Array.from(chapter.text);
+  const readings: Record<number, string> = {};
+  let index = 0;
+
+  while (index < characters.length) {
+    if (!isHanCharacter(characters[index])) {
+      index += 1;
+      continue;
+    }
+
+    const start = index;
+    let phrase = '';
+    while (index < characters.length && isHanCharacter(characters[index])) phrase += characters[index++];
+    const generated = pinyin(phrase, { type: 'array', toneType: 'symbol' }) as string[];
+    Array.from(phrase).forEach((_, phraseIndex) => {
+      const sourceIndex = start + phraseIndex;
+      readings[sourceIndex] = chapter.pinyinOverrides[sourceIndex] || generated[phraseIndex] || '';
+    });
+  }
+
+  return {
+    number: chapter.number,
+    text: chapter.text,
+    reviewStatus: chapter.reviewStatus,
+    readings,
+  };
+});
+
+const initialChapter = preparedChapters[80];
+const initialHanCount = Array.from(initialChapter.text).filter(isHanCharacter).length;
+const initialStatus = initialChapter.reviewStatus === 'layout-reviewed' ? '已做排版样例检查' : '拼音待人工复核';
+---
+
+<BaseLayout
+  title="道德经经文图片制作｜逐字拼音竖版海报 | ReadTao"
+  description="选择《道德经》第一至八十一章，上传本地背景图，预览逐字拼音排版并导出轻量、标准或高清PNG图片。"
+  lang="zh-CN"
+>
+  <div class="maker-page" data-tao-image-maker>
+    <header class="maker-intro container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> · <a href="/daodejing/">道德经朗读</a> · 经文图片制作</nav>
+      <div>
+        <p class="eyebrow">Tao image maker · 经文图片制作</p>
+        <h1>把一章经文，<br />排成一张可以保存的图。</h1>
+        <p>选择章节、加入自己的背景图，再微调字号与位置。图片只在当前浏览器处理，不会上传服务器。</p>
+      </div>
+    </header>
+
+    <section class="maker-workspace container" aria-label="经文图片制作工具">
+      <form class="maker-controls" id="maker-controls" novalidate>
+        <div class="control-section">
+          <p class="control-kicker">01 · 内容</p>
+          <label for="chapter-select">选择章节</label>
+          <select id="chapter-select" name="chapter">
+            {preparedChapters.map((chapter) => <option value={chapter.number} selected={chapter.number === 81}>第{chineseNumber(chapter.number)}章</option>)}
+          </select>
+          <p class="field-help" id="chapter-info">第81章 · {initialHanCount}个汉字 · {initialStatus} · 正在初始化预览</p>
+        </div>
+
+        <div class="control-section">
+          <p class="control-kicker">02 · 背景</p>
+          <label class="upload-button" for="background-file">上传背景图</label>
+          <input id="background-file" type="file" accept="image/jpeg,image/png,image/webp" />
+          <div class="file-row"><span id="file-name">默认米白背景</span><button id="clear-background" type="button" hidden>移除</button></div>
+          <p class="field-help">支持 JPG、PNG、WebP，图片仅在本机读取。</p>
+        </div>
+
+        <div class="control-section">
+          <p class="control-kicker">03 · 排版</p>
+          <label for="font-size">正文字号 <output id="font-size-value">自动</output></label>
+          <input id="font-size" type="range" min="38" max="86" value="64" />
+          <label for="text-color">文字颜色</label>
+          <div class="color-row"><input id="text-color" type="color" value="#252824" /><output id="text-color-value">#252824</output></div>
+          <label for="vertical-offset">正文上下位置 <output id="vertical-offset-value">0</output></label>
+          <input id="vertical-offset" type="range" min="-120" max="120" step="4" value="0" />
+          <button id="reset-layout" class="text-button" type="button">恢复推荐排版</button>
+        </div>
+
+        <div class="control-section export-section">
+          <p class="control-kicker">04 · 导出</p>
+          <label for="export-size">图片尺寸</label>
+          <select id="export-size">
+            <option value="0.3333333333">超轻量 360 × 640（最小文件）</option>
+            <option value="0.5">轻量 540 × 960（文件较小）</option>
+            <option value="1" selected>标准 1080 × 1920</option>
+            <option value="2">高清 2160 × 3840</option>
+          </select>
+          <button id="export-image" class="export-button" type="button">导出 PNG</button>
+          <button id="export-all" class="batch-button" type="button">一键生成 81 章（ZIP）</button>
+          <p class="field-help">上传81张时建议选择“超轻量”；批量导出会沿用当前背景、颜色与位置设置，并为每章自动防止溢出。高清批量文件较大，建议在电脑端使用。</p>
+          <p class="status" id="maker-status" role="status" aria-live="polite">准备就绪</p>
+        </div>
+      </form>
+
+      <div class="preview-column">
+        <div class="preview-heading"><div><p class="control-kicker">实时预览</p><h2>1080 × 1920</h2></div><span>预览与导出使用同一套排版</span></div>
+        <div class="canvas-shell"><canvas id="poster-canvas" width="1080" height="1920" aria-label="道德经经文图片预览"></canvas></div>
+        <p class="version-note">经文底本：王弼通行本简体整理稿。拼音由工具辅助生成并支持逐字人工修订，当前不称“权威校订版”。正式发布前请复核经文异文与多音字。</p>
+      </div>
+    </section>
+  </div>
+
+  <script is:inline id="tao-image-chapters-data" type="application/json" set:html={JSON.stringify(preparedChapters)}></script>
+  <script is:inline>
+    window.setTimeout(() => {
+      const maker = document.querySelector('[data-tao-image-maker]');
+      if (maker?.getAttribute('data-ready') === 'true') return;
+      const chapterInfo = document.querySelector('#chapter-info');
+      const status = document.querySelector('#maker-status');
+      if (chapterInfo) chapterInfo.textContent = '章节已经载入，但预览组件未能启动。';
+      if (status) status.textContent = '功能脚本加载失败，请刷新页面；若仍失败，请清除本站缓存后重试。';
+    }, 12000);
+  </script>
+
+  <script>
+    const BASE_WIDTH = 1080;
+    const BASE_HEIGHT = 1920;
+    const isHan = (character: string) => /\p{Script=Han}/u.test(character);
+    const punctuation = /[，。；：！？、,.!?;:“”‘’「」『』（）()《》〈〉—…]/u;
+
+    type PreparedChapter = {
+      number: number;
+      text: string;
+      reviewStatus: string;
+      readings: Record<string, string>;
+    };
+
+    const makerRoot = document.querySelector<HTMLElement>('[data-tao-image-maker]')!;
+    const chapterData = document.querySelector<HTMLScriptElement>('#tao-image-chapters-data');
+    let taoImageChapters: PreparedChapter[] = [];
+    try {
+      taoImageChapters = JSON.parse(chapterData?.textContent || '[]') as PreparedChapter[];
+    } catch {
+      taoImageChapters = [];
+    }
+
+    const canvas = document.querySelector<HTMLCanvasElement>('#poster-canvas')!;
+    const chapterSelect = document.querySelector<HTMLSelectElement>('#chapter-select')!;
+    const chapterInfo = document.querySelector<HTMLElement>('#chapter-info')!;
+    const backgroundFile = document.querySelector<HTMLInputElement>('#background-file')!;
+    const clearBackground = document.querySelector<HTMLButtonElement>('#clear-background')!;
+    const fileName = document.querySelector<HTMLElement>('#file-name')!;
+    const fontSize = document.querySelector<HTMLInputElement>('#font-size')!;
+    const fontSizeValue = document.querySelector<HTMLOutputElement>('#font-size-value')!;
+    const textColor = document.querySelector<HTMLInputElement>('#text-color')!;
+    const textColorValue = document.querySelector<HTMLOutputElement>('#text-color-value')!;
+    const verticalOffset = document.querySelector<HTMLInputElement>('#vertical-offset')!;
+    const verticalOffsetValue = document.querySelector<HTMLOutputElement>('#vertical-offset-value')!;
+    const resetLayout = document.querySelector<HTMLButtonElement>('#reset-layout')!;
+    const exportSize = document.querySelector<HTMLSelectElement>('#export-size')!;
+    const exportImage = document.querySelector<HTMLButtonElement>('#export-image')!;
+    const exportAll = document.querySelector<HTMLButtonElement>('#export-all')!;
+    const makerStatus = document.querySelector<HTMLElement>('#maker-status')!;
+
+    let backgroundImage: HTMLImageElement | null = null;
+    let backgroundUrl = '';
+    let renderRequest = 0;
+
+    if (taoImageChapters.length !== 81) {
+      chapterInfo.textContent = '章节数据读取失败。';
+      makerStatus.textContent = '无法启动图片制作功能，请刷新页面后重试。';
+      exportImage.disabled = true;
+      exportAll.disabled = true;
+      throw new Error(`Expected 81 prepared chapters, received ${taoImageChapters.length}.`);
+    }
+
+    const chineseNumber = (value: number) => {
+      const digits = ['零','一','二','三','四','五','六','七','八','九'];
+      if (value < 10) return digits[value];
+      if (value === 10) return '十';
+      if (value < 20) return `十${digits[value - 10]}`;
+      const tens = Math.floor(value / 10);
+      const ones = value % 10;
+      return `${digits[tens]}十${ones ? digits[ones] : ''}`;
+    };
+
+    const currentChapter = () => taoImageChapters.find((chapter) => chapter.number === Number(chapterSelect.value)) || taoImageChapters[0];
+
+    const exportVariant = (scale: number) => {
+      if (scale < .4) return { label: '超轻量', suffix: '-超轻量' };
+      if (scale === .5) return { label: '轻量', suffix: '-轻量' };
+      if (scale === 2) return { label: '高清', suffix: '-高清' };
+      return { label: '标准', suffix: '' };
+    };
+
+    type ReadingUnit = { character: string; trailing: string; reading: string; sourceIndex: number };
+
+    function readingUnits(chapter = currentChapter()) {
+      const characters = Array.from(chapter.text);
+      const units: ReadingUnit[] = [];
+      let index = 0;
+
+      while (index < characters.length) {
+        if (!isHan(characters[index])) {
+          if (units.length && punctuation.test(characters[index])) units[units.length - 1].trailing += characters[index];
+          else units.push({ character: characters[index], trailing: '', reading: '', sourceIndex: index });
+          index += 1;
+          continue;
+        }
+
+        const sourceIndex = index;
+        units.push({
+          character: characters[index],
+          trailing: '',
+          reading: chapter.readings[sourceIndex] || '',
+          sourceIndex,
+        });
+        index += 1;
+      }
+
+      return units;
+    }
+
+    function drawDefaultBackground(context: CanvasRenderingContext2D) {
+      const gradient = context.createLinearGradient(0, 0, BASE_WIDTH, BASE_HEIGHT);
+      gradient.addColorStop(0, '#f7f2e7');
+      gradient.addColorStop(.5, '#efe7d7');
+      gradient.addColorStop(1, '#f7f3e9');
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, BASE_WIDTH, BASE_HEIGHT);
+      context.save();
+      context.globalAlpha = .055;
+      context.strokeStyle = '#7f7059';
+      for (let y = 30; y < BASE_HEIGHT; y += 17) {
+        context.beginPath();
+        context.moveTo(0, y);
+        context.lineTo(BASE_WIDTH, y + ((y / 17) % 3 - 1) * 2);
+        context.stroke();
+      }
+      context.restore();
+    }
+
+    function drawBackground(context: CanvasRenderingContext2D) {
+      if (!backgroundImage) {
+        drawDefaultBackground(context);
+        return;
+      }
+      const imageRatio = backgroundImage.naturalWidth / backgroundImage.naturalHeight;
+      const canvasRatio = BASE_WIDTH / BASE_HEIGHT;
+      let width = BASE_WIDTH;
+      let height = BASE_HEIGHT;
+      let x = 0;
+      let y = 0;
+      if (imageRatio > canvasRatio) {
+        height = BASE_HEIGHT;
+        width = height * imageRatio;
+        x = (BASE_WIDTH - width) / 2;
+      } else {
+        width = BASE_WIDTH;
+        height = width / imageRatio;
+        y = (BASE_HEIGHT - height) / 2;
+      }
+      context.drawImage(backgroundImage, x, y, width, height);
+      context.fillStyle = 'rgba(248, 244, 232, .32)';
+      context.fillRect(0, 0, BASE_WIDTH, BASE_HEIGHT);
+    }
+
+    function unitMetrics(context: CanvasRenderingContext2D, unit: ReadingUnit, size: number) {
+      const pinyinSize = Math.max(15, size * .29);
+      context.font = `${pinyinSize}px ui-sans-serif, system-ui, sans-serif`;
+      const readingWidth = unit.reading ? context.measureText(unit.reading).width : 0;
+      context.font = `${size}px "Noto Serif SC", "Songti SC", STSong, SimSun, serif`;
+      const characterWidth = context.measureText(unit.character).width;
+      const trailingWidth = context.measureText(unit.trailing).width;
+      const coreWidth = Math.max(characterWidth, readingWidth + 8);
+      return { coreWidth, trailingWidth, width: coreWidth + trailingWidth + Math.max(5, size * .075) };
+    }
+
+    function makeLines(context: CanvasRenderingContext2D, units: ReadingUnit[], size: number) {
+      const left = 116;
+      const right = BASE_WIDTH - 116;
+      const lines: ReadingUnit[][] = [[]];
+      let lineWidth = 0;
+      for (const unit of units) {
+        const width = unitMetrics(context, unit, size).width;
+        if (lines[lines.length - 1].length && lineWidth + width > right - left) {
+          lines.push([]);
+          lineWidth = 0;
+        }
+        lines[lines.length - 1].push(unit);
+        lineWidth += width;
+      }
+      return lines;
+    }
+
+    function maximumFontSize(context: CanvasRenderingContext2D, units: ReadingUnit[], offset: number) {
+      const top = 360 + offset;
+      const bottom = 1575;
+      for (let size = 86; size >= 38; size -= 1) {
+        const lines = makeLines(context, units, size);
+        const lineHeight = size * 1.62;
+        if (lines.length * lineHeight <= bottom - top) return size;
+      }
+      return 38;
+    }
+
+    function drawPoster(target: HTMLCanvasElement, resolutionScale = 1, chapter = currentChapter()) {
+      target.width = BASE_WIDTH * resolutionScale;
+      target.height = BASE_HEIGHT * resolutionScale;
+      const context = target.getContext('2d')!;
+      context.save();
+      context.scale(resolutionScale, resolutionScale);
+      drawBackground(context);
+
+      context.strokeStyle = 'rgba(82, 67, 48, .72)';
+      context.lineWidth = 2;
+      context.strokeRect(52, 52, BASE_WIDTH - 104, BASE_HEIGHT - 104);
+      context.lineWidth = 1;
+      context.strokeRect(65, 65, BASE_WIDTH - 130, BASE_HEIGHT - 130);
+
+      const units = readingUnits(chapter);
+      const offset = Number(verticalOffset.value);
+      const fitSize = maximumFontSize(context, units, offset);
+      const requestedSize = Number(fontSize.value);
+      const actualSize = Math.min(requestedSize, fitSize);
+      const lines = makeLines(context, units, actualSize);
+
+      context.textAlign = 'center';
+      context.textBaseline = 'alphabetic';
+      context.fillStyle = '#5d584f';
+      context.font = '500 25px ui-sans-serif, system-ui, sans-serif';
+      context.fillText('道 德 经  ·  注 音 诵 读', BASE_WIDTH / 2, 130);
+      context.fillStyle = '#a13e32';
+      context.font = '500 52px "Noto Serif SC", "Songti SC", STSong, SimSun, serif';
+      context.fillText(`第${chineseNumber(chapter.number)}章`, BASE_WIDTH / 2, 230);
+      context.strokeStyle = 'rgba(161, 62, 50, .65)';
+      context.lineWidth = 1.5;
+      context.beginPath();
+      context.moveTo(420, 270);
+      context.lineTo(660, 270);
+      context.stroke();
+
+      const lineHeight = actualSize * 1.62;
+      const pinyinSize = Math.max(15, actualSize * .29);
+      let y = 360 + offset;
+      context.fillStyle = textColor.value;
+      for (const line of lines) {
+        const metrics = line.map((unit) => unitMetrics(context, unit, actualSize));
+        const lineWidth = metrics.reduce((sum, metric) => sum + metric.width, 0);
+        let x = (BASE_WIDTH - lineWidth) / 2;
+        line.forEach((unit, index) => {
+          const center = x + metrics[index].coreWidth / 2;
+          if (unit.reading) {
+            context.fillStyle = textColor.value;
+            context.globalAlpha = .72;
+            context.font = `500 ${pinyinSize}px ui-sans-serif, system-ui, sans-serif`;
+            context.fillText(unit.reading, center, y);
+            context.globalAlpha = 1;
+          }
+          context.fillStyle = textColor.value;
+          context.font = `500 ${actualSize}px "Noto Serif SC", "Songti SC", STSong, SimSun, serif`;
+          context.fillText(unit.character, center, y + actualSize * .9);
+          if (unit.trailing) context.fillText(unit.trailing, x + metrics[index].coreWidth + metrics[index].trailingWidth / 2, y + actualSize * .9);
+          x += metrics[index].width;
+        });
+        y += lineHeight;
+      }
+
+      context.fillStyle = '#5d584f';
+      context.textAlign = 'right';
+      context.font = '500 21px ui-sans-serif, system-ui, sans-serif';
+      context.fillText(`第 ${chapter.number} 章  ·  ${chapter.number} / 81`, 986, 1725);
+      context.font = '18px ui-sans-serif, system-ui, sans-serif';
+      context.fillText('readtao.com', 986, 1765);
+      context.restore();
+
+      return { actualSize, fitSize, lineCount: lines.length, unitCount: units.filter((unit) => unit.reading).length };
+    }
+
+    function updateChapterInfo(metrics?: ReturnType<typeof drawPoster>) {
+      const chapter = currentChapter();
+      const hanCount = Array.from(chapter.text).filter(isHan).length;
+      const status = chapter.reviewStatus === 'layout-reviewed' ? '已做排版样例检查' : '拼音待人工复核';
+      chapterInfo.textContent = `第${chapter.number}章 · ${hanCount}个汉字 · ${status}${metrics ? ` · ${metrics.lineCount}行` : ''}`;
+    }
+
+    async function render() {
+      try {
+        await document.fonts.ready;
+        const metrics = drawPoster(canvas);
+        fontSizeValue.value = metrics.actualSize < Number(fontSize.value) ? `${metrics.actualSize}px（防溢出）` : `${metrics.actualSize}px`;
+        updateChapterInfo(metrics);
+        makerStatus.textContent = metrics.actualSize < Number(fontSize.value) ? `为避免正文溢出，实际字号已自动缩小为 ${metrics.actualSize}px。` : '预览已更新';
+        makerRoot.dataset.ready = 'true';
+      } catch (error) {
+        console.error('Tao image maker preview failed:', error);
+        chapterInfo.textContent = '章节已经载入，但预览绘制失败。';
+        makerStatus.textContent = '预览无法生成，请刷新页面后重试。';
+      }
+    }
+
+    function scheduleRender() {
+      window.cancelAnimationFrame(renderRequest);
+      renderRequest = window.requestAnimationFrame(() => void render());
+    }
+
+    async function applyRecommendedLayout() {
+      await document.fonts.ready;
+      verticalOffset.value = '0';
+      verticalOffsetValue.value = '0';
+      const context = canvas.getContext('2d')!;
+      const recommended = maximumFontSize(context, readingUnits(), 0);
+      fontSize.value = String(recommended);
+      scheduleRender();
+    }
+
+    chapterSelect.addEventListener('change', () => void applyRecommendedLayout());
+    fontSize.addEventListener('input', scheduleRender);
+    textColor.addEventListener('input', () => { textColorValue.value = textColor.value.toUpperCase(); scheduleRender(); });
+    verticalOffset.addEventListener('input', () => { verticalOffsetValue.value = Number(verticalOffset.value) > 0 ? `+${verticalOffset.value}` : verticalOffset.value; scheduleRender(); });
+    resetLayout.addEventListener('click', () => { textColor.value = '#252824'; textColorValue.value = '#252824'; void applyRecommendedLayout(); });
+
+    backgroundFile.addEventListener('change', async () => {
+      const file = backgroundFile.files?.[0];
+      if (!file) return;
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        makerStatus.textContent = '请选择 JPG、PNG 或 WebP 图片。';
+        backgroundFile.value = '';
+        return;
+      }
+      makerStatus.textContent = '正在读取背景图…';
+      if (backgroundUrl) URL.revokeObjectURL(backgroundUrl);
+      backgroundUrl = URL.createObjectURL(file);
+      const image = new Image();
+      image.src = backgroundUrl;
+      try {
+        await image.decode();
+        backgroundImage = image;
+        fileName.textContent = file.name;
+        clearBackground.hidden = false;
+        makerStatus.textContent = '背景图已载入，仅保存在当前浏览器。';
+        scheduleRender();
+      } catch {
+        makerStatus.textContent = '这张图片无法读取，请换一张图片重试。';
+        backgroundFile.value = '';
+      }
+    });
+
+    clearBackground.addEventListener('click', () => {
+      if (backgroundUrl) URL.revokeObjectURL(backgroundUrl);
+      backgroundUrl = '';
+      backgroundImage = null;
+      backgroundFile.value = '';
+      fileName.textContent = '默认米白背景';
+      clearBackground.hidden = true;
+      makerStatus.textContent = '已恢复默认背景。';
+      scheduleRender();
+    });
+
+    exportImage.addEventListener('click', async () => {
+      exportImage.disabled = true;
+      makerStatus.textContent = '正在等待字体与背景图加载…';
+      try {
+        await document.fonts.ready;
+        if (backgroundImage && !backgroundImage.complete) await backgroundImage.decode();
+        const output = document.createElement('canvas');
+        const scale = Number(exportSize.value);
+        const variant = exportVariant(scale);
+        drawPoster(output, scale);
+        makerStatus.textContent = '正在生成 PNG…';
+        const blob = await new Promise<Blob | null>((resolve) => output.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('PNG generation failed');
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = `道德经-第${currentChapter().number}章${variant.suffix}.png`;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        makerStatus.textContent = `已导出${variant.label} PNG。`;
+      } catch {
+        makerStatus.textContent = '导出失败，请确认背景图可正常显示后重试。';
+      } finally {
+        exportImage.disabled = false;
+      }
+    });
+
+    exportAll.addEventListener('click', async () => {
+      exportImage.disabled = true;
+      exportAll.disabled = true;
+      chapterSelect.disabled = true;
+      makerStatus.textContent = '正在等待字体与背景图加载…';
+      try {
+        await document.fonts.ready;
+        if (backgroundImage && !backgroundImage.complete) await backgroundImage.decode();
+        makerStatus.textContent = '正在加载批量导出组件…';
+        const { default: JSZip } = await import('jszip');
+        const zip = new JSZip();
+        const scale = Number(exportSize.value);
+        const variant = exportVariant(scale);
+        const output = document.createElement('canvas');
+
+        for (const [index, chapter] of taoImageChapters.entries()) {
+          makerStatus.textContent = `正在生成第 ${chapter.number} 章（${index + 1} / 81）…`;
+          drawPoster(output, scale, chapter);
+          const blob = await new Promise<Blob | null>((resolve) => output.toBlob(resolve, 'image/png'));
+          if (!blob) throw new Error(`Chapter ${chapter.number} PNG generation failed`);
+          zip.file(`道德经-第${String(chapter.number).padStart(2, '0')}章.png`, blob, { binary: true });
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+        }
+
+        makerStatus.textContent = '81 张图片已生成，正在打包 ZIP…';
+        const archive = await zip.generateAsync(
+          { type: 'blob', compression: 'STORE' },
+          (metadata) => { makerStatus.textContent = `正在打包 ZIP：${Math.round(metadata.percent)}%`; },
+        );
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(archive);
+        link.href = url;
+        link.download = `道德经-全81章${variant.suffix}.zip`;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+        makerStatus.textContent = `81 章${variant.label}图片已打包下载。`;
+      } catch {
+        makerStatus.textContent = '批量导出失败。若使用高清尺寸，请切换为 1080 × 1920 后重试。';
+      } finally {
+        exportImage.disabled = false;
+        exportAll.disabled = false;
+        chapterSelect.disabled = false;
+      }
+    });
+
+    window.addEventListener('beforeunload', () => { if (backgroundUrl) URL.revokeObjectURL(backgroundUrl); });
+    void applyRecommendedLayout();
+  </script>
+</BaseLayout>
+
+<style>
+  .maker-page{padding-bottom:clamp(4rem,8vw,8rem)}
+  .maker-intro{padding:clamp(3rem,7vw,6rem) 0 3rem;display:grid;grid-template-columns:minmax(180px,.35fr) minmax(0,1fr);gap:clamp(2rem,7vw,6rem);align-items:start}.maker-intro h1{max-width:850px}.maker-intro>div>p:last-child{max-width:690px;color:var(--muted);font-size:1.08rem}.breadcrumbs{margin:.5rem 0;font-size:.75rem}
+  .maker-workspace{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:clamp(2rem,5vw,5rem);align-items:start;padding-top:3rem;border-top:1px solid var(--line)}
+  .maker-controls{position:sticky;top:1.5rem;display:grid;border:1px solid var(--line);background:rgba(255,253,250,.56)}.control-section{display:grid;gap:.7rem;padding:1.35rem;border-bottom:1px solid var(--line)}.control-section:last-child{border-bottom:0}.control-kicker{margin:0;color:var(--red);font:700 .7rem/1.2 var(--sans);letter-spacing:.15em;text-transform:uppercase}.control-section label{font:650 .82rem/1.4 var(--sans)}select,.upload-button,.text-button,.export-button,.batch-button{width:100%;min-height:46px;border:1px solid var(--line);background:var(--white);color:var(--ink);padding:.65rem .75rem;font:600 .85rem/1.3 var(--sans)}select{cursor:pointer}input[type="range"]{width:100%;accent-color:var(--red)}input[type="file"]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.upload-button{display:grid;place-items:center;cursor:pointer;text-align:center}.upload-button:hover{border-color:var(--red);color:var(--red)}.field-help,.status{margin:0;color:var(--muted);font:500 .73rem/1.55 var(--sans)}.file-row,.color-row{display:flex;align-items:center;justify-content:space-between;gap:.7rem;color:var(--muted);font:500 .72rem/1.4 var(--sans)}.file-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-row button,.text-button{padding:0;border:0;background:transparent;color:var(--red);cursor:pointer;text-decoration:underline;text-underline-offset:.2em}.color-row{justify-content:flex-start}.color-row input{width:48px;height:34px;padding:2px;border:1px solid var(--line);background:transparent}.control-section label output{float:right;color:var(--red);font-weight:500}.export-button{border-color:var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}.export-button:hover{border-color:var(--red);background:var(--red)}.batch-button{border-color:var(--red);color:var(--red);cursor:pointer}.batch-button:hover{background:var(--red);color:var(--paper)}.export-button:disabled,.batch-button:disabled{opacity:.55;cursor:wait}.status{min-height:2.2em;color:var(--red)}
+  .preview-column{min-width:0}.preview-heading{display:flex;justify-content:space-between;align-items:end;gap:2rem;margin-bottom:1rem}.preview-heading h2{margin:.25rem 0 0;font-size:1.35rem}.preview-heading>span{color:var(--muted);font:500 .72rem/1.4 var(--sans)}.canvas-shell{max-width:650px;margin-inline:auto;padding:clamp(.65rem,2vw,1.1rem);background:#d9d1c3;box-shadow:0 18px 60px rgba(50,42,32,.13)}canvas{display:block;width:100%;height:auto;background:#f5f1e8}.version-note{max-width:650px;margin:1.2rem auto 0;color:var(--muted);font:500 .76rem/1.65 var(--sans)}
+  @media(max-width:900px){.maker-intro{grid-template-columns:1fr}.maker-workspace{grid-template-columns:1fr}.maker-controls{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.control-section:nth-child(odd){border-right:1px solid var(--line)}.preview-column{margin-top:1rem}}
+  @media(max-width:600px){.maker-intro{padding-top:2.5rem}.maker-intro h1{font-size:2.55rem}.maker-controls{grid-template-columns:1fr}.control-section:nth-child(odd){border-right:0}.preview-heading{align-items:flex-start;flex-direction:column;gap:.4rem}.canvas-shell{margin-inline:-.2rem}.maker-workspace{width:min(100% - 1.25rem,1120px)}}
+</style>

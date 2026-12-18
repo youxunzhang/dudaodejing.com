@@ -1,0 +1,37 @@
+---
+import { readerTexts } from '../data/reader-texts';
+import { taoVersionSources, taoVersionTexts } from '../data/tao-versions.generated';
+interface Props { chapterNumber: number; }
+const { chapterNumber } = Astro.props;
+const versions = [
+  { id: 'wangbi', name: '王弼通行本', kind: '传世本', text: readerTexts[chapterNumber - 1], source: 'https://zh.wikisource.org/zh/道德經_(王弼本)' },
+  { id: 'heshanggong', name: '河上公章句本', kind: '传世本 · 经文', text: taoVersionTexts.heshanggong[chapterNumber - 1], source: taoVersionSources.find((s) => s.key === 'heshanggong')?.url },
+  { id: 'mawangdui', name: '帛书甲乙合校本', kind: '马王堆帛书 · 整理文本', text: taoVersionTexts.mawangduiCollated[chapterNumber - 1], source: taoVersionSources.find((s) => s.key === 'mawangduiCollated')?.url },
+];
+for (const version of versions) {
+  if (!version.text?.trim() || !version.source) throw new Error(`Missing ${version.id} comparison for chapter ${chapterNumber}`);
+}
+---
+<div class="chapter-versions" data-chapter-versions={chapterNumber}>
+  <p class="version-intro">同读第{chapterNumber}章：先看各本怎样写，再对照用字、句序与意思。以下均为经文，河上公本不含注文。</p>
+  <div class="version-columns">
+    {versions.map((version) => <section class="version-card" aria-labelledby={`version-${version.id}`} data-edition={version.id}>
+      <header><p>{version.kind}</p><h3 id={`version-${version.id}`}>{version.name}</h3><span>第 {chapterNumber} 章</span></header>
+      <div class="version-verse" data-edition-text>{version.text.split(/\n+/u).filter(Boolean).map((paragraph) => <p>{paragraph}</p>)}</div>
+    </section>)}
+  </div>
+  <aside class="version-explanation" aria-label="三版本对照说明">
+    <p>帛书栏采用甲、乙两本互校补缺的整理文本，不等同于单独甲本或乙本原貌。为便于对读，按通行本1—81章对应；帛书原本为德经在前、道经在后。</p>
+    <p>各栏保留所据录文用字；标点、分段属于现代整理，不同录本可能有差异。本站录文尚未经逐字学术审校。</p>
+    <a href={`/zh/compare/?chapter=${chapterNumber}`}>打开本章对照工具：突出异文、调整字号、复制经文 →</a>
+  </aside>
+</div>
+<style>
+  .version-intro{margin:0 0 1.5rem;color:var(--muted);font-size:.95rem}
+  .version-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;align-items:stretch}
+  .version-card{display:flex;flex-direction:column;min-width:0;padding:1.1rem;border:1px solid var(--line);border-top:3px solid var(--red);background:var(--white)}
+  header{padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--line)}header p{margin:0 0 .5rem;color:var(--muted);font:500 .72rem/1.6 var(--sans)}h3{margin:0 0 .5rem;font-size:1.12rem;line-height:1.5}header span{color:var(--red);font:600 .75rem/1.5 var(--sans)}
+  .version-verse{flex:1;font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-size:1.05rem;line-height:2;overflow-wrap:anywhere}.version-verse p{margin:0 0 1em}.version-verse p:last-child{margin-bottom:0}
+  .version-explanation{margin-top:1.2rem;padding:1rem 1.25rem;background:var(--paper-deep);font:400 .8rem/1.9 var(--sans);color:var(--muted)}.version-explanation p{margin:0 0 .7rem}.version-explanation a{font-weight:600;color:var(--ink)}
+  @media(max-width:700px){.version-columns{grid-template-columns:1fr}.version-card{padding:1.25rem}.version-verse{font-size:1.2rem}}
+</style>

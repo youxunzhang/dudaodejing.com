@@ -1,0 +1,29 @@
+---
+const year = new Date().getFullYear();
+interface Props { lang?: string; }
+const { lang = 'en' } = Astro.props;
+const isChinese = lang.toLowerCase().startsWith('zh');
+---
+<footer>
+  <div class="container footer-grid">
+    <div><p class="mark">道</p><p><strong>{isChinese ? '读道' : 'Read Tao'}</strong></p><p class="muted">{isChinese ? '慢慢读，简单生活。' : 'Read slowly. Live simply.'}</p></div>
+    {isChinese ? <>
+      <div><a href="/zh/">中文首页</a><a href="/daodejing/">全文朗读</a><a href="/daodejing/#directory">八十一章</a><a href="/zh/print-daodejing/">全文打印版</a><a href="/zh/compare/">版本对照</a><a href="/zh/books/">书籍推荐</a><a href="/zh/books/wang-bi-daodejing/">古籍影印</a></div>
+      <div><a href="/zh/daodejing/">原文注释与译文</a><a href="/zh/questions/">道德经百问百答</a><a href="/zh/pinyin/">道德经拼音跟读</a><a href="/tools/tao-image-maker/">制作经文图</a><a href="/tao-te-ching/">中英对照</a><a href="/">English</a></div>
+      <div><a href="/zh/classics/">经典文库</a><a href="/zh/qingjing-jing/">清静经阅读与朗读</a><a href="/zh/gongdu/">道德经共读</a><a href="/zh/gongdu/#join">加入读经社群</a><a href="/privacy/">隐私说明</a><a href="/disclaimer/">免责声明</a></div>
+    </> : <>
+      <div><a href="/tao-te-ching/">Tao Te Ching</a><a href="/print-tao-te-ching/">Printable Edition</a><a href="/daily-tao/">Daily Tao</a><a href="/random-tao/">Random Tao</a><a href="/topics/">Topics</a><a href="/tao-quotes/">Tao Quotes</a></div>
+      <div><a href="/lao-tzu/">Lao Tzu</a><a href="/taoism/">Taoism</a><a href="/books/">Books</a><a href="/articles/">Articles</a></div>
+      <div><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/disclaimer/">Disclaimer</a></div>
+    </>}
+  </div>
+  <div class="container legal">© {year} ReadTao.com</div>
+</footer>
+<style>
+  footer { padding: 4rem 0 2rem; border-top: 1px solid var(--line); background: var(--paper-deep); }
+  .footer-grid { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 2rem; }
+  .footer-grid a { display: block; margin: .45rem 0; text-decoration: none; font: 600 .8rem/1.4 var(--sans); }
+  .mark { color: var(--red); font-size: 2rem; margin: 0; }
+  .legal { border-top: 1px solid var(--line); margin-top: 3rem; padding-top: 1.5rem; color: var(--muted); font: .75rem/1 var(--sans); }
+  @media (max-width: 650px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+</style>

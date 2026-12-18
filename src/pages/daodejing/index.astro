@@ -1,0 +1,458 @@
+---
+import { SITE } from '../../config';
+import AdSense from '../../components/AdSense.astro';
+import { readerTexts } from '../../data/reader-texts';
+import '../../styles/global.css';
+
+const chineseDigits = ['零','一','二','三','四','五','六','七','八','九'];
+const toChineseNumber = (value: number) => {
+  if (value < 10) return chineseDigits[value];
+  if (value === 10) return '十';
+  if (value < 20) return `十${chineseDigits[value - 10]}`;
+  const tens = Math.floor(value / 10);
+  const ones = value % 10;
+  return `${chineseDigits[tens]}十${ones ? chineseDigits[ones] : ''}`;
+};
+
+let segmentIndex = 0;
+const chapters = readerTexts.map((text, index) => {
+  const segments = (text.match(/[^，。；！？]+[，。；！？]?/g) || [text]).map((content) => ({
+    content,
+    index: segmentIndex++,
+  }));
+  return { number: index + 1, text, segments };
+});
+
+const title = '道德经原文全文朗读｜五千言逐句跟读 · 读道';
+const description = '《道德经》王弼通行本八十一章全文，支持连续朗读、逐句高亮、点击跟读和断点续听。用约三十分钟，安静地听完五千言。';
+const canonical = new URL('/daodejing/', SITE.url);
+const socialImage = new URL('/og-daodejing.png', SITE.url);
+const totalCharacters = readerTexts.join('').replace(/[，。；！？、：；\s]/g, '').length;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: canonical.href,
+    inLanguage: 'zh-CN',
+    mainEntity: { '@id': `${canonical.href}#book` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Book',
+    '@id': `${canonical.href}#book`,
+    name: '道德经',
+    alternateName: ['老子', '五千言'],
+    author: { '@type': 'Person', name: '老子' },
+    inLanguage: 'zh-Hant',
+    isAccessibleForFree: true,
+    url: canonical.href,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AudioObject',
+    name: '《道德经》五千言全文普通话朗读',
+    description: '王弼通行本八十一章连续朗读，配合原文逐句高亮。',
+    contentUrl: new URL('/audio/daodejing-xiaoxiao.mp3', SITE.url).href,
+    encodingFormat: 'audio/mpeg',
+    duration: 'PT29M27S',
+    inLanguage: 'zh-CN',
+    isAccessibleForFree: true,
+  },
+];
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="读道" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+    {jsonLd.map((schema) => <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />)}
+    {SITE.googleVerification && <meta name="google-site-verification" content={SITE.googleVerification} />}
+    <AdSense />
+  </head>
+  <body class="reader-page">
+    <a class="skip-link" href="#text">跳到经文</a>
+
+    <header class="reader-header">
+      <a class="reader-brand" href="/zh/" aria-label="返回读道中文首页"><span>道</span><b>读道</b></a>
+      <nav aria-label="本页导航">
+        <a href="/zh/live/">直播循环朗读 ↗</a>
+        <a href="#directory">八十一章</a>
+        <a href="/tools/tao-image-maker/">制作经文图</a>
+        <a href="#about">版本说明</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="reader-hero" aria-labelledby="page-title">
+        <div class="hero-mark" aria-hidden="true">道</div>
+        <div class="hero-content">
+          <p class="kicker">老子 · 王弼通行本 · 八十一章</p>
+          <h1 id="page-title">《道德经》原文全文朗读</h1>
+          <p class="hero-dek">用约三十分钟，安静地听完五千言。</p>
+          <p class="intro">不必急着理解每一句。先听一遍，让文字在声音里慢慢展开。</p>
+          <div class="hero-actions">
+            <button class="start-button" id="hero-play" type="button">
+              <span class="play-disc" aria-hidden="true">▶</span>
+              <span><b>从第一章开始</b><small>逐句高亮 · 自动续播</small></span>
+            </button>
+            <a class="quiet-link" href="#resume-point" id="resume-link" hidden>继续上次听读</a>
+          </div>
+          <dl class="hero-facts" aria-label="阅读信息">
+            <div><dt>全文</dt><dd>{totalCharacters.toLocaleString('zh-CN')} 字</dd></div>
+            <div><dt>章次</dt><dd>八十一章</dd></div>
+            <div><dt>预计</dt><dd>约 30 分钟</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="how-it-works" aria-label="使用说明">
+        <p><span>01</span> 点击播放，网页音频连续朗读</p>
+        <p><span>02</span> 当前句随声音高亮，可点击任一句开始</p>
+        <p><span>03</span> 离开页面后，下次从原处继续</p>
+      </section>
+
+      <section class="directory-wrap" id="directory" aria-labelledby="directory-title">
+        <div class="section-heading">
+          <div><p class="kicker">目录</p><h2 id="directory-title">《道德经》八十一章原文</h2></div>
+          <p>选一章开始，之后会自动续播。</p>
+        </div>
+        <div class="reader-directory">
+          {chapters.map((chapter) => (
+            <a href={`#chapter-${chapter.number}`} data-jump={chapter.segments[0].index}>
+              <span>{String(chapter.number).padStart(2, '0')}</span>
+              <b>第{toChineseNumber(chapter.number)}章</b>
+              <small>{chapter.text.slice(0, 8)}…</small>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <article class="tao-text" id="text" aria-label="道德经全文">
+        <header class="text-heading">
+          <p class="kicker">原文</p>
+          <h2>道德经</h2>
+          <p>点击任意一句，即可从这里开始听读。</p>
+        </header>
+        <div class="chapters">
+          {chapters.map((chapter) => (
+            <section class="reader-chapter" id={`chapter-${chapter.number}`} data-chapter={chapter.number}>
+              <header>
+                <span>{String(chapter.number).padStart(2, '0')}</span>
+                <h3>第{toChineseNumber(chapter.number)}章</h3>
+                <button type="button" class="chapter-play" data-play-segment={chapter.segments[0].index} aria-label={`从第${toChineseNumber(chapter.number)}章开始朗读`}>播放本章</button>
+              </header>
+              <p class="chapter-copy" lang="zh-Hant">
+                {chapter.segments.map((segment) => (
+                  <span class="read-segment" data-segment={segment.index} data-chapter-number={chapter.number}>{segment.content}</span>
+                ))}
+              </p>
+            </section>
+          ))}
+        </div>
+      </article>
+
+      <section class="about-text" id="about">
+        <p class="kicker">版本说明</p>
+        <h2>关于这份原文</h2>
+        <p>本页采用八十一章次的王弼通行本，保留繁体原文。古书原无现代标点，断句属于编辑选择，不同版本之间也存在字词差异。</p>
+        <p>当前提供普通话合成朗读，支持手机和电脑连续播放。开启底部播放器的“循环播放”后，八十一章全部播放完会从第一章重新开始；循环设置会在下次访问时保留。</p>
+        <p class="source-note">经文校对参考：<a href="https://zh.wikisource.org/wiki/道德經_(王弼本)" rel="external">维基文库《道德经（王弼本）》</a>。</p>
+      </section>
+
+      <section class="read-together" aria-labelledby="read-together-title">
+        <div class="read-together-copy">
+          <p class="kicker">共读</p>
+          <h2 id="read-together-title">加入道德经交流社群</h2>
+          <p>与其他《道德经》爱好者一起交流学习，共同探讨读音、版本，以及各自在经典里读到的体会。</p>
+          <p class="wechat-note">扫码添加微信，申请加入社群；请备注「读道」</p>
+        </div>
+        <figure class="wechat-card">
+          <img src="/images/wechat-readtao.png" width="972" height="1450" loading="lazy" decoding="async" alt="张优勋的微信二维码，扫码添加后申请加入道德经读经社群" />
+          <figcaption>微信扫码 · 加入读经社群</figcaption>
+        </figure>
+      </section>
+    </main>
+
+    <footer class="reader-footer">
+      <a class="reader-brand" href="/zh/"><span>道</span><b>读道</b></a>
+      <p>经典不必畏读，从听懂第一句开始。</p>
+    </footer>
+
+    <audio id="reader-audio" src="/audio/daodejing-xiaoxiao.mp3" preload="metadata" playsinline></audio>
+    <aside class="audio-dock" id="audio-dock" aria-label="朗读播放器">
+      <div class="dock-progress"><input id="progress" type="range" min="0" max={segmentIndex - 1} value="0" aria-label="全文朗读进度" /></div>
+      <div class="dock-inner">
+        <div class="now-reading" aria-live="polite">
+          <span id="now-chapter">第一章</span>
+          <b id="now-line">道可道，非常道，</b>
+        </div>
+        <div class="transport">
+          <button type="button" id="previous" aria-label="上一章">‹</button>
+          <button type="button" class="main-play" id="main-play" aria-label="播放全文"><span aria-hidden="true">▶</span></button>
+          <button type="button" id="next" aria-label="下一章">›</button>
+        </div>
+        <div class="dock-options">
+          <label>语速
+            <select id="rate" aria-label="朗读速度">
+              <option value="0.8">慢</option>
+              <option value="1" selected>适中</option>
+              <option value="1.2">稍快</option>
+            </select>
+          </label>
+          <button type="button" id="follow" aria-pressed="true">跟随 · 开</button>
+          <button type="button" id="loop" aria-pressed="false" title="开启后，八十一章全部播放完会从第一章重新播放">循环播放 · 关</button>
+          <span id="remaining">约 40 分钟</span>
+        </div>
+      </div>
+    </aside>
+
+    <script is:inline define:vars={{ totalSegments: segmentIndex }}>
+      const audio = document.querySelector('#reader-audio');
+      const segmentEls = Array.from(document.querySelectorAll('.read-segment'));
+      const chapterEls = Array.from(document.querySelectorAll('.reader-chapter'));
+      const playButton = document.querySelector('#main-play');
+      const heroPlay = document.querySelector('#hero-play');
+      const progress = document.querySelector('#progress');
+      const rateSelect = document.querySelector('#rate');
+      const nowChapter = document.querySelector('#now-chapter');
+      const nowLine = document.querySelector('#now-line');
+      const remaining = document.querySelector('#remaining');
+      const followButton = document.querySelector('#follow');
+      const loopButton = document.querySelector('#loop');
+      const resumeLink = document.querySelector('#resume-link');
+      const STORAGE_KEY = 'readtao:daodejing-progress';
+      const RATE_KEY = 'readtao:daodejing-rate';
+      const LOOP_KEY = 'readtao:daodejing-loop';
+
+      // The recording contains all 81 chapters; native media looping restarts
+      // the entire recording, while timeupdate keeps the reading highlight in sync.
+      const setLoop = (enabled) => {
+        audio.loop = enabled;
+        loopButton?.setAttribute('aria-pressed', String(enabled));
+        if (loopButton) loopButton.textContent = `循环播放 · ${enabled ? '开' : '关'}`;
+      };
+      let savedLoop = false;
+      try { savedLoop = localStorage.getItem(LOOP_KEY) === 'true'; } catch {}
+      setLoop(savedLoop);
+      loopButton?.addEventListener('click', () => {
+        setLoop(!audio.loop);
+        try { localStorage.setItem(LOOP_KEY, String(audio.loop)); } catch {}
+      });
+
+      let currentIndex = Math.min(Number(localStorage.getItem(STORAGE_KEY) || 0), totalSegments - 1);
+      let autoFollow = true;
+      let segmentTimes = [];
+      let resumeAfterScrub = false;
+
+      const numberLabels = ['零','一','二','三','四','五','六','七','八','九'];
+      const chapterLabel = (value) => {
+        if (value < 10) return numberLabels[value];
+        if (value === 10) return '十';
+        if (value < 20) return `十${numberLabels[value - 10]}`;
+        const tens = Math.floor(value / 10);
+        const ones = value % 10;
+        return `${numberLabels[tens]}十${ones ? numberLabels[ones] : ''}`;
+      };
+
+      const setPlayState = (playing) => {
+        const icon = playing ? 'Ⅱ' : '▶';
+        if (playButton) {
+          playButton.querySelector('span').textContent = icon;
+          playButton.setAttribute('aria-label', playing ? '暂停朗读' : '继续朗读');
+        }
+      };
+
+      const updateRemaining = () => {
+        const duration = Number.isFinite(audio?.duration) ? audio.duration : 1767;
+        const rate = audio?.playbackRate || Number(rateSelect?.value || 1);
+        const minutes = Math.max(1, Math.ceil((duration - (audio?.currentTime || 0)) / 60 / rate));
+        if (remaining) remaining.textContent = `约 ${minutes} 分钟`;
+      };
+
+      const selectSegment = (index, shouldScroll = true) => {
+        currentIndex = Math.max(0, Math.min(index, segmentEls.length - 1));
+        const current = segmentEls[currentIndex];
+        const chapterNumber = Number(current?.dataset.chapterNumber || 1);
+        segmentEls.forEach((el) => {
+          el.classList.remove('is-current');
+          if (el.id === 'resume-point') el.removeAttribute('id');
+        });
+        chapterEls.forEach((el) => el.classList.toggle('is-active', Number(el.dataset.chapter) === chapterNumber));
+        current?.classList.add('is-current');
+        current?.setAttribute('id', 'resume-point');
+        if (progress) progress.value = String(currentIndex);
+        if (nowChapter) nowChapter.textContent = `第${chapterLabel(chapterNumber)}章`;
+        if (nowLine) nowLine.textContent = current?.textContent || '';
+        localStorage.setItem(STORAGE_KEY, String(currentIndex));
+        updateRemaining();
+        if (autoFollow && shouldScroll && current) current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+
+      const parseTime = (value) => {
+        const [hours, minutes, rest] = value.split(':');
+        const [seconds, milliseconds] = rest.split(',');
+        return Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds) + Number(milliseconds) / 1000;
+      };
+
+      const prepareTimeline = async () => {
+        try {
+          const response = await fetch('/audio/daodejing-xiaoxiao.srt');
+          const srt = await response.text();
+          const cues = srt.trim().split(/\r?\n\r?\n/).map((block) => {
+            const lines = block.split(/\r?\n/);
+            const timing = lines[1]?.match(/([\d:,]+)\s+-->\s+([\d:,]+)/);
+            return timing ? { start: parseTime(timing[1]), end: parseTime(timing[2]), text: lines.slice(2).join('').replace(/\s/g, '') } : null;
+          }).filter(Boolean);
+          const fullText = segmentEls.map((el) => (el.textContent || '').replace(/\s/g, '')).join('');
+          let textCursor = 0;
+          cues.forEach((cue) => {
+            const found = fullText.indexOf(cue.text, textCursor);
+            cue.charStart = found >= 0 ? found : textCursor;
+            cue.charEnd = cue.charStart + cue.text.length;
+            textCursor = cue.charEnd;
+          });
+          let segmentCursor = 0;
+          let cueIndex = 0;
+          segmentTimes = segmentEls.map((el) => {
+            const charStart = segmentCursor;
+            segmentCursor += (el.textContent || '').replace(/\s/g, '').length;
+            while (cueIndex + 1 < cues.length && charStart >= cues[cueIndex].charEnd) cueIndex += 1;
+            const cue = cues[cueIndex];
+            const span = Math.max(1, cue.charEnd - cue.charStart);
+            const ratio = Math.max(0, Math.min(1, (charStart - cue.charStart) / span));
+            return cue.start + ratio * (cue.end - cue.start);
+          });
+        } catch {
+          const duration = Number.isFinite(audio?.duration) ? audio.duration : 1767;
+          segmentTimes = segmentEls.map((_, index) => duration * index / Math.max(1, segmentEls.length - 1));
+        }
+      };
+
+      const playFrom = (index) => {
+        selectSegment(index);
+        if (segmentTimes[index] != null) audio.currentTime = segmentTimes[index];
+        const playback = audio.play();
+        playback?.catch(() => {
+          setPlayState(false);
+          if (nowLine) nowLine.textContent = '请再次点击播放';
+        });
+      };
+
+      const togglePlayback = () => {
+        if (audio.paused) audio.play().catch(() => { if (nowLine) nowLine.textContent = '请再次点击播放'; });
+        else audio.pause();
+      };
+
+      const jumpChapter = (direction) => {
+        const chapter = Number(segmentEls[currentIndex]?.dataset.chapterNumber || 1);
+        const target = Math.max(1, Math.min(81, chapter + direction));
+        const targetEl = segmentEls.find((el) => Number(el.dataset.chapterNumber) === target);
+        if (targetEl) playFrom(Number(targetEl.dataset.segment));
+      };
+
+      playButton?.addEventListener('click', togglePlayback);
+      heroPlay?.addEventListener('click', () => playFrom(0));
+      document.querySelector('#previous')?.addEventListener('click', () => jumpChapter(-1));
+      document.querySelector('#next')?.addEventListener('click', () => jumpChapter(1));
+      document.querySelectorAll('[data-play-segment]').forEach((button) => button.addEventListener('click', () => playFrom(Number(button.dataset.playSegment))));
+      document.querySelectorAll('[data-jump]').forEach((link) => link.addEventListener('click', () => {
+        const target = Number(link.dataset.jump);
+        selectSegment(target, false);
+      }));
+      segmentEls.forEach((segment) => segment.addEventListener('click', () => playFrom(Number(segment.dataset.segment))));
+      progress?.addEventListener('pointerdown', () => { resumeAfterScrub = !audio.paused; audio.pause(); });
+      progress?.addEventListener('input', () => selectSegment(Number(progress.value), false));
+      progress?.addEventListener('change', () => {
+        const index = Number(progress.value);
+        if (segmentTimes[index] != null) audio.currentTime = segmentTimes[index];
+        if (resumeAfterScrub) audio.play();
+      });
+      rateSelect?.addEventListener('change', () => {
+        localStorage.setItem(RATE_KEY, rateSelect.value);
+        audio.playbackRate = Number(rateSelect.value);
+        updateRemaining();
+      });
+      followButton?.addEventListener('click', () => {
+        autoFollow = !autoFollow;
+        followButton.setAttribute('aria-pressed', String(autoFollow));
+        followButton.textContent = `跟随 · ${autoFollow ? '开' : '关'}`;
+      });
+      audio.addEventListener('play', () => setPlayState(true));
+      audio.addEventListener('pause', () => setPlayState(false));
+      audio.addEventListener('loadedmetadata', updateRemaining);
+      audio.addEventListener('timeupdate', () => {
+        if (!segmentTimes.length) return;
+        let low = 0;
+        let high = segmentTimes.length - 1;
+        while (low < high) {
+          const middle = Math.ceil((low + high) / 2);
+          if (segmentTimes[middle] <= audio.currentTime) low = middle;
+          else high = middle - 1;
+        }
+        if (low !== currentIndex) selectSegment(low);
+        else updateRemaining();
+      });
+
+      const savedRate = localStorage.getItem(RATE_KEY);
+      if (savedRate && rateSelect) {
+        rateSelect.value = savedRate;
+        audio.playbackRate = Number(savedRate);
+      }
+      if (currentIndex > 0 && resumeLink) {
+        resumeLink.hidden = false;
+        resumeLink.addEventListener('click', (event) => { event.preventDefault(); playFrom(currentIndex); });
+      }
+      selectSegment(currentIndex, false);
+      prepareTimeline().then(() => {
+        if (segmentTimes[currentIndex] != null) audio.currentTime = segmentTimes[currentIndex];
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  :global(html){scroll-padding-top:2rem}
+  :global(body.reader-page){--reader-bg:#f3efe5;--reader-ink:#242823;--reader-muted:#6d716a;--reader-line:#d6cfc0;--reader-red:#a24a3e;--reader-sage:#dfe4da;margin:0;padding-bottom:112px;background:var(--reader-bg);color:var(--reader-ink);font-family:"Noto Serif SC","Songti SC",STSong,serif}
+  :global(.reader-page button),:global(.reader-page select){font-family:ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif}
+  .reader-header{width:min(1260px,calc(100% - 3rem));height:86px;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--reader-line)}
+  .reader-brand{display:inline-flex;align-items:center;gap:.7rem;text-decoration:none;font:600 .95rem/1 ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif;letter-spacing:.12em}
+  .reader-brand span{width:36px;height:36px;display:grid;place-items:center;background:var(--reader-red);color:#fff;font:400 1.05rem/1 "Noto Serif SC","Songti SC",serif}
+  .reader-header nav{display:flex;gap:1.7rem}.reader-header nav a{color:var(--reader-muted);text-decoration:none;font:500 .8rem/1 ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif}.reader-header nav a:hover{color:var(--reader-red)}
+  .reader-hero{position:relative;width:min(1260px,calc(100% - 3rem));min-height:650px;margin:auto;display:grid;align-items:center;overflow:hidden;border-bottom:1px solid var(--reader-line)}
+  .hero-content{position:relative;z-index:1;width:min(760px,100%);padding:6rem 0 5rem}.kicker{margin:0 0 1.25rem;color:var(--reader-red);font:650 .72rem/1.2 ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif;letter-spacing:.2em;text-transform:uppercase}
+  .reader-hero h1{max-width:900px;margin:0;font-size:clamp(3rem,6.3vw,6.35rem);font-weight:400;line-height:1.2;letter-spacing:-.055em}.hero-dek{max-width:680px;margin:1.4rem 0 0;color:var(--reader-red);font-size:clamp(1.25rem,2.5vw,1.8rem)}.intro{max-width:560px;margin:1.4rem 0 2rem;color:var(--reader-muted);font-size:1.14rem}
+  .hero-mark{position:absolute;right:-1rem;top:50%;transform:translateY(-54%);color:rgba(36,40,35,.045);font-size:clamp(18rem,42vw,39rem);font-weight:700;line-height:1;user-select:none}
+  .hero-actions{display:flex;align-items:center;gap:1.35rem;margin-top:2.2rem}.start-button{display:flex;align-items:center;gap:1rem;padding:.8rem 1.35rem .8rem .8rem;border:1px solid var(--reader-ink);background:var(--reader-ink);color:var(--reader-bg);cursor:pointer;text-align:left}.start-button:hover{background:var(--reader-red);border-color:var(--reader-red)}.start-button:disabled{opacity:.55;cursor:not-allowed}.start-button span:last-child{display:grid;gap:.2rem}.start-button b{font-size:.92rem}.start-button small{opacity:.7;font-size:.72rem}.play-disc{width:46px;height:46px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);border-radius:50%;padding-left:2px}.quiet-link{color:var(--reader-red);font:600 .82rem/1.2 ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif;text-underline-offset:.3em}
+  .hero-facts{display:flex;gap:0;margin:4.5rem 0 0}.hero-facts div{min-width:140px;padding-right:2.2rem;margin-right:2.2rem;border-right:1px solid var(--reader-line)}.hero-facts div:last-child{border:0}.hero-facts dt{color:var(--reader-muted);font:500 .7rem/1.2 ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif}.hero-facts dd{margin:.45rem 0 0;font-size:1.05rem}
+  .how-it-works{width:min(1260px,calc(100% - 3rem));margin:auto;display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--reader-line)}.how-it-works p{margin:0;padding:1.4rem 1.5rem;border-right:1px solid var(--reader-line);font:500 .8rem/1.5 ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif}.how-it-works p:last-child{border:0}.how-it-works span{margin-right:.7rem;color:var(--reader-red);font-size:.68rem}
+  .directory-wrap,.tao-text,.about-text{width:min(1080px,calc(100% - 3rem));margin:auto;padding:7rem 0}.section-heading{display:flex;align-items:end;justify-content:space-between;gap:2rem;margin-bottom:2.5rem}.section-heading h2,.text-heading h2,.about-text h2,.read-together h2{margin:0;font-size:clamp(2.6rem,5vw,4.5rem);font-weight:400}.section-heading>p,.text-heading>p{max-width:300px;margin:0;color:var(--reader-muted)}
+  .reader-directory{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--reader-line);border-left:1px solid var(--reader-line)}.reader-directory a{min-height:112px;padding:1rem;display:flex;min-width:0;flex-direction:column;border-right:1px solid var(--reader-line);border-bottom:1px solid var(--reader-line);text-decoration:none;transition:background .18s ease,color .18s ease}.reader-directory a:hover{background:var(--reader-ink);color:var(--reader-bg)}.reader-directory span{color:var(--reader-red);font:650 .68rem/1 ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif}.reader-directory b{margin-top:auto;font-weight:500}.reader-directory small{overflow:hidden;color:var(--reader-muted);font-size:.68rem;white-space:nowrap;text-overflow:ellipsis}.reader-directory a:hover small{color:rgba(243,239,229,.65)}
+  .tao-text{border-top:1px solid var(--reader-line)}.text-heading{text-align:center;margin-bottom:6rem}.text-heading p:last-child{margin:1.2rem auto 0}.chapters{width:min(820px,100%);margin:auto}.reader-chapter{position:relative;padding:4rem 0;border-top:1px solid var(--reader-line);scroll-margin-top:2rem}.reader-chapter:first-child{border-top:0}.reader-chapter>header{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}.reader-chapter>header span{color:var(--reader-red);font:650 .68rem/1 ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif}.reader-chapter h3{margin:0;font-size:1rem;font-weight:500;letter-spacing:.08em}.chapter-play{margin-left:auto;padding:.45rem .7rem;border:1px solid var(--reader-line);background:transparent;color:var(--reader-muted);font-size:.7rem;cursor:pointer}.chapter-play:hover{border-color:var(--reader-red);color:var(--reader-red)}.reader-chapter.is-active h3{color:var(--reader-red)}
+  .chapter-copy{margin:0;font-size:clamp(1.45rem,2.8vw,2.05rem);line-height:2.15;letter-spacing:.035em}.read-segment{padding:.09em .03em;border-radius:.12em;cursor:pointer;transition:color .15s ease,background-color .15s ease,box-shadow .15s ease}.read-segment:hover{background:rgba(162,74,62,.08)}.read-segment.is-current{background:#dfd5b8;color:#1d251f;box-shadow:0 0 0 .19em #dfd5b8}
+  .about-text{max-width:740px;border-top:1px solid var(--reader-line)}.about-text p{color:var(--reader-muted)}.about-text .source-note{font-size:.85rem}.about-text a{color:var(--reader-red)}
+  .read-together{width:min(1080px,calc(100% - 3rem));margin:0 auto 7rem;padding:5rem;display:grid;grid-template-columns:minmax(0,1fr) 260px;align-items:center;gap:clamp(3rem,8vw,7rem);background:var(--reader-ink);color:var(--reader-bg)}.read-together-copy>p:not(.kicker):not(.wechat-note){max-width:560px;margin:1.5rem 0;color:rgba(243,239,229,.72);font-size:1.05rem;line-height:1.85}.wechat-note{margin:2rem 0 0;font:650 .78rem/1.5 ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif;letter-spacing:.08em}.wechat-card{margin:0;padding:1rem;background:#fff}.wechat-card img{width:100%;height:auto;display:block}.wechat-card figcaption{padding:.85rem .25rem .15rem;color:#5f625d;text-align:center;font:500 .72rem/1.4 ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif;letter-spacing:.08em}
+  .reader-footer{width:min(1260px,calc(100% - 3rem));margin:auto;padding:3rem 0 5rem;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--reader-line)}.reader-footer p{margin:0;color:var(--reader-muted);font-size:.88rem}
+  .audio-dock{position:fixed;z-index:50;left:0;right:0;bottom:0;background:rgba(242,238,227,.96);border-top:1px solid var(--reader-line);backdrop-filter:blur(18px);box-shadow:0 -10px 35px rgba(36,40,35,.08)}.dock-progress{position:absolute;left:0;right:0;top:-7px;height:14px}.dock-progress input{width:100%;height:14px;margin:0;display:block;opacity:0;cursor:pointer}.dock-progress::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:var(--reader-line);pointer-events:none}.dock-progress:has(input:focus-visible)::before{height:3px;background:var(--reader-red)}.dock-inner{width:min(1260px,calc(100% - 3rem));min-height:96px;margin:auto;display:grid;grid-template-columns:minmax(190px,1fr) auto minmax(260px,1fr);align-items:center;gap:2rem}.now-reading{min-width:0;display:grid;gap:.25rem}.now-reading span{color:var(--reader-red);font:650 .68rem/1 ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif}.now-reading b{overflow:hidden;font-size:.95rem;font-weight:500;white-space:nowrap;text-overflow:ellipsis}.transport{display:flex;align-items:center;gap:.75rem}.transport button{border:0;background:transparent;cursor:pointer}.transport>button:not(.main-play){width:34px;height:34px;color:var(--reader-muted);font-size:1.6rem}.main-play{width:54px;height:54px;display:grid;place-items:center;border-radius:50%!important;background:var(--reader-ink)!important;color:var(--reader-bg);font-size:.9rem}.main-play:hover{background:var(--reader-red)!important}.main-play:disabled{opacity:.5}.dock-options{display:flex;align-items:center;justify-content:flex-end;gap:1rem;color:var(--reader-muted);font:500 .7rem/1 ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif}.dock-options label{display:flex;align-items:center;gap:.35rem}.dock-options select,.dock-options button{padding:.42rem .55rem;border:1px solid var(--reader-line);background:transparent;color:var(--reader-ink);font-size:.7rem}.dock-options button{cursor:pointer}.dock-options button[aria-pressed="false"]{color:var(--reader-muted)}
+  @media(max-width:850px){:global(body.reader-page){padding-bottom:146px}.reader-header,.reader-hero,.how-it-works,.reader-footer{width:min(100% - 2rem,1260px)}.reader-hero{min-height:auto}.hero-content{padding:5rem 0}.reader-hero h1{font-size:clamp(2.8rem,12vw,5rem)}.hero-mark{right:-5rem}.hero-facts{margin-top:3.5rem}.how-it-works{grid-template-columns:1fr}.how-it-works p{border-right:0;border-bottom:1px solid var(--reader-line)}.directory-wrap,.tao-text,.about-text{width:min(100% - 2rem,1080px);padding:5rem 0}.read-together{width:min(100% - 2rem,1080px);padding:3.5rem;grid-template-columns:minmax(0,1fr) 220px;gap:3rem}.reader-directory{grid-template-columns:repeat(4,minmax(0,1fr))}.dock-inner{width:calc(100% - 2rem);min-height:132px;grid-template-columns:1fr auto;gap:.5rem 1rem;padding:.75rem 0}.now-reading{grid-column:1}.transport{grid-column:2;grid-row:1}.dock-options{grid-column:1/-1;justify-content:flex-start}.dock-options #remaining{margin-left:auto}.reader-footer{align-items:flex-start;gap:2rem}}
+  @media(max-width:560px){.reader-header{height:72px}.reader-header nav a:first-child{display:none}.reader-hero h1 br{display:none}.hero-actions{align-items:flex-start;flex-direction:column}.hero-facts{width:100%;justify-content:space-between}.hero-facts div{min-width:0;padding-right:1rem;margin-right:1rem}.section-heading{align-items:flex-start;flex-direction:column}.reader-directory{grid-template-columns:repeat(3,minmax(0,1fr))}.reader-directory a{min-height:96px}.text-heading{margin-bottom:3rem}.reader-chapter{padding:3rem 0}.chapter-copy{font-size:1.42rem;line-height:2.05}.read-together{margin-bottom:5rem;padding:2.25rem 1.5rem;grid-template-columns:1fr}.read-together h2{font-size:2.55rem}.wechat-card{width:min(260px,100%);justify-self:center}.reader-footer{flex-direction:column}.dock-options label{display:none}.dock-inner{grid-template-columns:minmax(0,1fr) auto}.transport{gap:.25rem}.transport>button:not(.main-play){width:28px}.main-play{width:48px;height:48px}.dock-options{gap:.6rem}}
+  .dock-options{flex-wrap:wrap}.dock-options button{white-space:nowrap}#loop[aria-pressed="true"]{background:var(--reader-ink);border-color:var(--reader-ink);color:var(--reader-bg)}
+  @media(prefers-reduced-motion:reduce){.read-segment{transition:none}}
+</style>

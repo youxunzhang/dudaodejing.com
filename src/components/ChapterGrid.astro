@@ -1,0 +1,7 @@
+---
+import { chapters } from '../data/chapters';
+interface Props { labeled?: boolean }
+const { labeled = false } = Astro.props;
+---
+{labeled ? <div class="grid chapter-list">{chapters.map(c => <a class="card" href={`/tao-te-ching/${c.slug}/`}><span class="eyebrow">Chapter {c.number}</span><h3>{c.title}</h3><p class="muted">{c.plainEnglish.split('.')[0]}.</p></a>)}</div> : <div class="chapter-grid" aria-label="All 81 chapters">{chapters.map(c => <a class="chapter-number" href={`/tao-te-ching/${c.slug}/`} aria-label={`Chapter ${c.number}: ${c.title}`} title={`Chapter ${c.number}: ${c.title}`}>{c.number}</a>)}</div>}
+<style>.chapter-list{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.chapter-list .card{min-height:210px}.chapter-list p{font-size:.9rem}</style>

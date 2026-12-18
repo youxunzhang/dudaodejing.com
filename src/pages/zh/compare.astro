@@ -1,0 +1,285 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config';
+import { readerTexts } from '../../data/reader-texts';
+import { taoImageChapters } from '../../data/tao-image-chapters';
+import { taoVersionSources, taoVersionTexts } from '../../data/tao-versions.generated';
+
+const chapterTitles = taoImageChapters.map(({ text }) => text.split(/[，。；：？！]/u)[0]);
+const versions = [
+  {
+    id: 'wangbi',
+    shortName: '通行本',
+    name: '王弼通行本',
+    period: '传世本 · 魏晋以后通行系统',
+    note: '本站阅读页采用的繁体标点本。标点为现代编辑整理，不属于古本原貌。',
+    sourceUrl: 'https://zh.wikisource.org/zh/道德經_(王弼本)',
+    texts: readerTexts,
+  },
+  {
+    id: 'mawangdui-collated',
+    shortName: '帛书合校本',
+    name: '马王堆帛书甲乙合校本',
+    period: '西汉帛书 · 甲乙本合校补缺',
+    note: '为避免单独甲、乙本因实物残损造成章节不完整，本栏采用两本互校补缺的整理文本；它不等同于任何一件原帛的逐字录文。',
+    sourceUrl: taoVersionSources.find((source) => source.key === 'mawangduiCollated')?.url,
+    texts: taoVersionTexts.mawangduiCollated,
+  },
+  {
+    id: 'heshanggong',
+    shortName: '河上公本',
+    name: '河上公章句本',
+    period: '传世古本 · 八十一章章句系统',
+    note: '本栏只摘取《老子河上公章句》的经文，省略逐句注文，保留原文用字与章序，便于和王弼本、帛书合校本并排阅读。',
+    sourceUrl: taoVersionSources.find((source) => source.key === 'heshanggong')?.url,
+    texts: taoVersionTexts.heshanggong,
+  },
+] as const;
+
+const comparisonData = {
+  titles: chapterTitles,
+  versions: versions.map(({ id, name, texts }) => ({ id, name, texts })),
+};
+const title = '道德经版本对照｜王弼本、帛书合校本、河上公本逐章比较｜读道';
+const description = '逐章对照完整的《道德经》王弼通行本、马王堆帛书甲乙合校本与河上公章句本。可选择1—81章、显示或隐藏版本、突出异文并复制原文。';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  url: `${SITE.url}/zh/compare/`,
+  inLanguage: 'zh-CN',
+  about: { '@type': 'Book', name: '道德经', author: { '@type': 'Person', name: '老子' } },
+  isPartOf: { '@type': 'WebSite', name: 'Read Tao', url: SITE.url },
+};
+---
+
+<BaseLayout title={title} description={description} lang="zh-CN" jsonLd={jsonLd}>
+  <section class="compare-hero">
+    <div class="wide-container">
+      <nav class="breadcrumbs" aria-label="面包屑导航"><a href="/zh/">中文首页</a> / 道德经版本对照</nav>
+      <div class="hero-copy">
+        <p class="eyebrow">古本与传世本 · 逐章比读</p>
+        <h1>同一章，三种《道德经》</h1>
+        <p>选择任意一章，将王弼通行本、马王堆帛书甲乙合校本与河上公章句本并排阅读。三栏均提供完整章节，先看文字如何不同，再慢慢体会意思如何变化。</p>
+      </div>
+
+      <div class="chapter-controller" aria-label="章节切换">
+        <button class="nav-button" type="button" data-prev>← 上一章</button>
+        <label class="chapter-select-wrap" for="chapter-select">
+          <span>当前章节</span>
+          <select id="chapter-select">
+            {chapterTitles.map((chapterTitle, index) => <option value={index + 1}>第 {index + 1} 章 · {chapterTitle}</option>)}
+          </select>
+        </label>
+        <strong aria-hidden="true">/ 81</strong>
+        <button class="nav-button" type="button" data-next>下一章 →</button>
+      </div>
+
+      <details class="chapter-directory">
+        <summary>展开八十一章快速选择</summary>
+        <div class="chapter-picker" aria-label="选择章节">
+          {chapterTitles.map((chapterTitle, index) => (
+            <button type="button" data-chapter-button={index + 1} title={`第${index + 1}章 · ${chapterTitle}`}>{index + 1}</button>
+          ))}
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="comparison-section" aria-labelledby="comparison-title">
+    <div class="wide-container" data-comparison-root>
+      <div class="comparison-heading">
+        <div>
+          <p class="eyebrow">当前对照</p>
+          <h2 id="comparison-title"><span data-current-chapter>第 1 章</span><small data-current-title>道可道</small></h2>
+        </div>
+        <div class="display-tools">
+          <label><input type="checkbox" data-diff-toggle /> 突出异文</label>
+          <label>字号
+            <select data-text-size aria-label="正文字号">
+              <option value="standard">标准</option>
+              <option value="large">大字</option>
+              <option value="xlarge">超大</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <fieldset class="version-chooser">
+        <legend>显示版本</legend>
+        {versions.map((version) => (
+          <label><input type="checkbox" value={version.id} data-version-toggle checked /> {version.shortName}</label>
+        ))}
+      </fieldset>
+
+      <p class="compare-status" aria-live="polite" data-status>正在显示第 1 章的三个版本。</p>
+
+      <div class="version-grid" data-version-grid>
+        {versions.map((version, index) => (
+          <article class="version-card" data-version-card={version.id}>
+            <header>
+              <div><span class="version-index">0{index + 1}</span><p>{version.period}</p><h3>{version.name}</h3></div>
+              <button type="button" class="copy-button" data-copy={version.id} aria-label={`复制${version.name}本章文字`}>复制</button>
+            </header>
+            <div class="version-rule" aria-hidden="true"></div>
+            <p class="version-text" data-version-text={version.id}>{version.texts[0]}</p>
+            <footer>
+              <p>{version.note}</p>
+              <a href={version.sourceUrl} target="_blank" rel="noreferrer">查看文本来源 ↗</a>
+            </footer>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section reading-guide">
+    <div class="wide-container guide-grid">
+      <div>
+        <p class="eyebrow">怎么看异文</p>
+        <h2>不同，不等于谁抄错了。</h2>
+        <p>古籍在长期传抄、整理与避讳中会出现用字、句序和篇序差异。开启“突出异文”后，系统以王弼通行本文字为阅读坐标，标出另外两种版本中未能顺序对应的字；它是快速观察工具，不代替文字校勘。</p>
+      </div>
+      <aside>
+        <h3>本页的三个原则</h3>
+        <ul>
+          <li><strong>完整优先：</strong>默认三栏均展示完整章节，不再把残帛中的缺损方框当作完整版本。</li>
+          <li><strong>版本说清：</strong>帛书栏明确标为“甲乙合校本”，不冒充单独甲本或乙本原貌。</li>
+          <li><strong>章号映射：</strong>为方便比较，统一按通行本1—81章定位；帛书原本仍是德经在前、道经在后。</li>
+        </ul>
+        <p class="raw-source-note">如需查看未经补缺的出土录文，可另阅<a href="https://zh.wikisource.org/zh-hans/老子_(帛書甲本)" target="_blank" rel="noreferrer">帛书甲本</a>与<a href="https://zh.wikisource.org/zh-hans/老子_(帛書乙本)" target="_blank" rel="noreferrer">帛书乙本</a>。</p>
+      </aside>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ comparisonData }}>
+    const root = document.querySelector('[data-comparison-root]');
+    const chapterSelect = document.querySelector('#chapter-select');
+    const prevButton = document.querySelector('[data-prev]');
+    const nextButton = document.querySelector('[data-next]');
+    const currentChapter = root.querySelector('[data-current-chapter]');
+    const currentTitle = root.querySelector('[data-current-title]');
+    const status = root.querySelector('[data-status]');
+    const diffToggle = root.querySelector('[data-diff-toggle]');
+    const sizeSelect = root.querySelector('[data-text-size]');
+    const directory = document.querySelector('.chapter-directory');
+    let selectedChapter = 1;
+
+    const ignored = /[\s，。；：？！、,.!?;:“”‘’（）()《》〈〉﹕‧∠﹦○]/u;
+    const versionById = new Map(comparisonData.versions.map((version) => [version.id, version]));
+
+    function matchingTargetIndices(referenceText, targetText) {
+      const reference = Array.from(referenceText).map((char, index) => ({ char, index })).filter(({ char }) => !ignored.test(char));
+      const target = Array.from(targetText).map((char, index) => ({ char, index })).filter(({ char }) => !ignored.test(char));
+      const table = Array.from({ length: reference.length + 1 }, () => new Uint16Array(target.length + 1));
+      for (let row = 1; row <= reference.length; row += 1) {
+        for (let column = 1; column <= target.length; column += 1) {
+          table[row][column] = reference[row - 1].char === target[column - 1].char
+            ? table[row - 1][column - 1] + 1
+            : Math.max(table[row - 1][column], table[row][column - 1]);
+        }
+      }
+      const matched = new Set();
+      let row = reference.length;
+      let column = target.length;
+      while (row > 0 && column > 0) {
+        if (reference[row - 1].char === target[column - 1].char) {
+          matched.add(target[column - 1].index);
+          row -= 1;
+          column -= 1;
+        } else if (table[row - 1][column] >= table[row][column - 1]) row -= 1;
+        else column -= 1;
+      }
+      return matched;
+    }
+
+    function renderText(element, text, referenceText, highlight) {
+      element.replaceChildren();
+      if (!highlight || text === referenceText) {
+        element.textContent = text;
+        return;
+      }
+      const matched = matchingTargetIndices(referenceText, text);
+      const fragment = document.createDocumentFragment();
+      Array.from(text).forEach((char, index) => {
+        if (ignored.test(char) || matched.has(index)) fragment.append(document.createTextNode(char));
+        else {
+          const mark = document.createElement('mark');
+          mark.textContent = char;
+          fragment.append(mark);
+        }
+      });
+      element.append(fragment);
+    }
+
+    function visibleVersionCount() {
+      return Array.from(root.querySelectorAll('[data-version-toggle]')).filter((input) => input.checked).length;
+    }
+
+    function updateChapter(nextChapter, updateUrl = true) {
+      selectedChapter = Math.min(81, Math.max(1, Number(nextChapter) || 1));
+      const index = selectedChapter - 1;
+      const referenceText = versionById.get('wangbi').texts[index];
+      const highlight = diffToggle.checked;
+      chapterSelect.value = String(selectedChapter);
+      currentChapter.textContent = `第 ${selectedChapter} 章`;
+      currentTitle.textContent = comparisonData.titles[index];
+      prevButton.disabled = selectedChapter === 1;
+      nextButton.disabled = selectedChapter === 81;
+      document.querySelectorAll('[data-chapter-button]').forEach((button) => {
+        const active = Number(button.dataset.chapterButton) === selectedChapter;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-current', active ? 'true' : 'false');
+      });
+      comparisonData.versions.forEach((version) => {
+        const element = root.querySelector(`[data-version-text="${version.id}"]`);
+        renderText(element, version.texts[index], referenceText, highlight);
+      });
+      status.textContent = `正在显示第 ${selectedChapter} 章的 ${visibleVersionCount()} 个版本${highlight ? '，异文已标出' : ''}。`;
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('chapter', String(selectedChapter));
+        history.replaceState({}, '', `${url.pathname}${url.search}`);
+      }
+    }
+
+    chapterSelect.addEventListener('change', () => updateChapter(chapterSelect.value));
+    prevButton.addEventListener('click', () => updateChapter(selectedChapter - 1));
+    nextButton.addEventListener('click', () => updateChapter(selectedChapter + 1));
+    diffToggle.addEventListener('change', () => updateChapter(selectedChapter));
+    sizeSelect.addEventListener('change', () => { root.dataset.textSize = sizeSelect.value; });
+    document.querySelectorAll('[data-chapter-button]').forEach((button) => button.addEventListener('click', () => {
+      updateChapter(button.dataset.chapterButton);
+      directory.open = false;
+      document.querySelector('#comparison-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+    root.querySelectorAll('[data-version-toggle]').forEach((input) => input.addEventListener('change', () => {
+      if (visibleVersionCount() === 0) input.checked = true;
+      root.querySelector(`[data-version-card="${input.value}"]`).hidden = !input.checked;
+      updateChapter(selectedChapter, false);
+    }));
+    root.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+      const version = versionById.get(button.dataset.copy);
+      const text = `《道德经》第${selectedChapter}章｜${version.name}\n\n${version.texts[selectedChapter - 1]}\n\n来源：readtao.com/zh/compare/`;
+      await navigator.clipboard.writeText(text);
+      button.textContent = '已复制';
+      setTimeout(() => { button.textContent = '复制'; }, 1600);
+    }));
+    document.addEventListener('keydown', (event) => {
+      if (!event.altKey || ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      if (event.key === 'ArrowLeft' && selectedChapter > 1) updateChapter(selectedChapter - 1);
+      if (event.key === 'ArrowRight' && selectedChapter < 81) updateChapter(selectedChapter + 1);
+    });
+
+    const initialChapter = Number(new URL(window.location.href).searchParams.get('chapter'));
+    updateChapter(initialChapter >= 1 && initialChapter <= 81 ? initialChapter : 1, false);
+  </script>
+</BaseLayout>
+
+<style>
+  .wide-container{width:min(1320px,calc(100% - 2.25rem));margin-inline:auto}.compare-hero{padding:0 0 clamp(2.5rem,5vw,4.5rem);background:linear-gradient(145deg,var(--paper) 0%,#efe6d6 100%);border-bottom:1px solid var(--line)}.hero-copy{text-align:center;max-width:1100px;margin:0 auto}.hero-copy h1{font-size:clamp(2.7rem,5.6vw,5rem);margin:.12em 0 .2em}.hero-copy>p:last-child{max-width:720px;margin-inline:auto;color:var(--muted)}.chapter-controller{display:flex;align-items:center;justify-content:center;gap:.8rem;width:max-content;max-width:100%;margin:2rem auto 0;padding:.75rem;background:rgba(255,253,250,.85);border:1px solid var(--line);box-shadow:0 14px 35px rgba(68,51,28,.08)}.nav-button{padding:.65rem 1rem;border:0;background:var(--red);color:white;font:700 .82rem/1 var(--sans);cursor:pointer}.nav-button:disabled{opacity:.35;cursor:not-allowed}.chapter-select-wrap{display:grid;gap:.25rem}.chapter-select-wrap span{color:var(--muted);font:650 .65rem/1 var(--sans)}.chapter-select-wrap select{min-width:min(330px,38vw);padding:.55rem 2.1rem .55rem .7rem;border:1px solid var(--line);background:white;color:var(--ink);font:700 .86rem/1.2 var(--sans)}.chapter-controller>strong{color:var(--muted);font:500 .8rem/1 var(--sans)}.chapter-directory{max-width:850px;margin:1rem auto 0;border:1px solid var(--line);background:rgba(255,253,250,.62)}.chapter-directory summary{padding:.65rem 1rem;text-align:center;cursor:pointer;color:var(--red);font:700 .78rem/1.3 var(--sans)}.chapter-picker{display:grid;grid-template-columns:repeat(12,1fr);gap:.35rem;padding:.8rem;border-top:1px solid var(--line)}.chapter-picker button{min-height:36px;border:1px solid var(--line);background:transparent;color:var(--ink);font:650 .72rem/1 var(--sans);cursor:pointer}.chapter-picker button:hover,.chapter-picker button.active{border-color:var(--red);background:var(--red);color:white}.comparison-section{padding:clamp(2.5rem,5vw,5rem) 0;background:#ece3d3}.comparison-heading{display:flex;align-items:end;justify-content:space-between;gap:1.5rem}.comparison-heading h2{display:flex;align-items:baseline;gap:1rem;margin:.25rem 0}.comparison-heading h2 small{color:var(--muted);font-size:.45em}.display-tools{display:flex;flex-wrap:wrap;gap:.6rem}.display-tools label,.version-chooser label{display:flex;align-items:center;gap:.4rem;padding:.45rem .65rem;border:1px solid #cfc3ae;background:rgba(255,253,250,.62);font:650 .74rem/1.2 var(--sans)}.display-tools select{border:0;background:transparent;color:var(--ink);font:inherit}.version-chooser{display:flex;flex-wrap:wrap;gap:.55rem;margin:1rem 0 0;padding:0;border:0}.version-chooser legend{float:left;margin-right:.75rem;padding:.55rem 0;color:var(--muted);font:650 .72rem/1 var(--sans)}.compare-status{margin:.7rem 0 1.2rem;color:var(--muted);font:500 .72rem/1.3 var(--sans)}.version-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;align-items:stretch}.version-card{display:flex;flex-direction:column;height:100%;overflow:hidden;border:1px solid #cfc3ae;border-top:4px solid var(--red);background:var(--paper);box-shadow:0 12px 32px rgba(55,43,27,.07)}.version-card[hidden]{display:none}.version-card>header{display:flex;align-items:start;justify-content:space-between;gap:1rem;padding:1.1rem 1.2rem .9rem}.version-card header p{margin:0;color:var(--muted);font:600 .68rem/1.4 var(--sans)}.version-card h3{margin:.24rem 0 0;font-size:1.15rem}.version-index{display:inline-block;margin-bottom:.35rem;padding:.2rem .4rem;background:#ead3a9;color:#84362d;font:800 .65rem/1 var(--sans)}.copy-button{min-height:36px;padding:.35rem .65rem;border:1px solid var(--line);background:transparent;color:var(--red);font:700 .7rem/1 var(--sans);cursor:pointer}.copy-button:hover{background:var(--red);color:white}.version-rule{height:1px;margin:0 1.2rem;background:var(--line)}.version-text{flex:1;min-height:22rem;margin:0;padding:1.4rem 1.2rem;font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-size:clamp(1.25rem,1.85vw,1.65rem);line-height:2.15;letter-spacing:.045em;white-space:pre-wrap;overflow-wrap:anywhere}.version-text mark{padding:.03em .06em;background:#f0c85a;color:#4f251f;border-bottom:2px solid #b84937}.version-card>footer{margin-top:auto;padding:1rem 1.2rem;background:#eee6d7;border-top:1px solid var(--line)}.version-card footer p{margin:0 0 .55rem;color:var(--muted);font:.76rem/1.65 var(--sans)}.version-card footer a{font:700 .7rem/1.3 var(--sans);color:var(--red)}[data-text-size="large"] .version-text{font-size:clamp(1.45rem,2.15vw,1.9rem)}[data-text-size="xlarge"] .version-text{font-size:clamp(1.65rem,2.55vw,2.2rem)}.reading-guide{background:var(--paper)}.guide-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:clamp(2rem,6vw,6rem);align-items:start}.guide-grid h2{margin-top:.3rem}.guide-grid>div>p:last-child{color:var(--muted)}.guide-grid aside{padding:1.4rem;border:1px solid var(--line);background:var(--paper-deep)}.guide-grid aside h3{margin-top:0}.guide-grid ul{margin:0;padding-left:1.25rem}.guide-grid li{margin:.65rem 0;color:var(--muted)}.raw-source-note{margin:1rem 0 0;padding-top:.9rem;border-top:1px solid var(--line);color:var(--muted);font:.72rem/1.65 var(--sans)}.raw-source-note a{margin:0 .15rem;color:var(--red);font-weight:700}
+  @media(max-width:1050px){.version-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.version-card:last-child{grid-column:1/-1}.chapter-picker{grid-template-columns:repeat(9,1fr)}}
+  @media(max-width:720px){.breadcrumbs{margin-bottom:2rem}.chapter-controller{display:grid;grid-template-columns:1fr 1fr;width:100%}.chapter-select-wrap{grid-column:1/-1;grid-row:1}.chapter-select-wrap select{width:100%;min-width:0}.chapter-controller>strong{display:none}.nav-button{width:100%}.chapter-picker{grid-template-columns:repeat(6,1fr)}.comparison-heading{align-items:start;flex-direction:column}.display-tools{width:100%}.display-tools label{flex:1;justify-content:center}.version-chooser{display:grid;grid-template-columns:repeat(3,1fr)}.version-chooser legend{float:none;grid-column:1/-1}.version-chooser label{justify-content:center}.version-grid{grid-template-columns:1fr}.version-card:last-child{grid-column:auto}.version-text{min-height:0;padding:1.2rem 1rem;font-size:1.32rem;line-height:2}.guide-grid{grid-template-columns:1fr}}
+  @media(max-width:430px){.wide-container{width:min(100% - 1rem,1320px)}.chapter-picker{grid-template-columns:repeat(5,1fr)}.version-chooser{grid-template-columns:1fr}.version-chooser legend{grid-column:auto}.display-tools{display:grid;grid-template-columns:1fr 1fr}.hero-copy h1{font-size:2.5rem}}
+</style>

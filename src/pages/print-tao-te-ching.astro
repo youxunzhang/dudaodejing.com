@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PrintableBook from '../components/PrintableBook.astro';
+import { SITE } from '../config';
+import { chapters } from '../data/chapters';
+
+const title = 'Printable Tao Te Ching: All 81 Chapters in Plain English | ReadTao';
+const description = 'Print all 81 chapters of the Tao Te Ching in clear English, or save the complete book as a PDF. Choose compact, standard, or one-chapter-per-page layouts.';
+const printChapters = chapters.map(({ number, title, plainEnglish }) => ({ number, title, body: plainEnglish }));
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: `${SITE.url}/print-tao-te-ching/`, inLanguage: 'en' },
+  { '@context': 'https://schema.org', '@type': 'Book', name: 'Tao Te Ching — Printable Plain-English Edition', author: { '@type': 'Person', name: 'Lao Tzu' }, inLanguage: 'en', url: `${SITE.url}/print-tao-te-ching/` },
+];
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd} alternates={[{ lang: 'en', href: '/print-tao-te-ching/' }, { lang: 'zh-CN', href: '/zh/print-daodejing/' }]}>
+  <PrintableBook
+    lang="en"
+    eyebrow="A complete printable reading copy"
+    heading="Tao Te Ching · All 81 Chapters"
+    introduction="A clean, printer-friendly edition of ReadTao’s original plain-English interpretation. Print the complete text on A4 paper or save it as a PDF from your browser."
+    editionNote="ReadTao original plain-English interpretation · not a word-for-word scholarly translation"
+    chapters={printChapters}
+    homeHref="/"
+    homeLabel="Home"
+  />
+</BaseLayout>

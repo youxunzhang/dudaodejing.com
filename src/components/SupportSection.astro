@@ -1,0 +1,129 @@
+<section class="support-section" aria-labelledby="support-heading">
+  <div class="container support-shell">
+    <div class="support-copy">
+      <p class="eyebrow">支持读道</p>
+      <h2 id="support-heading">如果这些内容对你有帮助</h2>
+      <p>欢迎请作者喝杯茶。赞赏完全自愿，不影响网站任何内容的阅读与使用。</p>
+    </div>
+
+    <div class="support-codes" aria-label="赞赏与加入社群二维码">
+      <figure class="support-card">
+        <div class="code-frame">
+          <img
+            src="/images/support/wechat-reward.png"
+            width="1229"
+            height="1229"
+            loading="lazy"
+            decoding="async"
+            alt="张优勋的微信赞赏码"
+          />
+        </div>
+        <figcaption><strong>微信赞赏</strong><span>请使用微信扫一扫</span></figcaption>
+      </figure>
+
+      <figure class="support-card">
+        <div class="code-frame">
+          <img
+            src="/images/support/alipay-reward.png"
+            width="894"
+            height="1112"
+            loading="lazy"
+            decoding="async"
+            alt="张优勋的支付宝收款码"
+          />
+        </div>
+        <figcaption><strong>支付宝</strong><span>请使用支付宝扫一扫</span></figcaption>
+      </figure>
+
+      <figure class="support-card community-card">
+        <a class="code-frame" href="/images/wechat-readtao.png" target="_blank" rel="noopener" aria-label="查看完整社群联系二维码">
+          <img
+            src="/images/wechat-readtao.png"
+            width="972"
+            height="1450"
+            loading="lazy"
+            decoding="async"
+            alt="张优勋的微信二维码，扫码添加微信并备注读道，申请加入读经社群"
+          />
+        </a>
+        <figcaption><strong>加入社群</strong><span>扫码添加微信</span><span>备注「读道」</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .support-section {
+    padding: clamp(3.5rem, 7vw, 6.5rem) 0;
+    border-top: 1px solid var(--line);
+    background: rgba(255, 253, 250, .45);
+  }
+  .support-shell {
+    display: grid;
+    grid-template-columns: minmax(240px, .8fr) minmax(0, 1.45fr);
+    gap: clamp(2.2rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .support-copy {
+    position: sticky;
+    top: 2rem;
+    max-width: 30rem;
+  }
+  .support-copy h2 {
+    margin: .35em 0 .45em;
+    font-size: clamp(2rem, 4vw, 3.4rem);
+  }
+  .support-copy p:last-child { color: var(--muted); }
+  .support-codes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .75rem;
+    width: min(100%, 540px);
+    justify-self: end;
+  }
+  .support-card {
+    min-width: 0;
+    margin: 0;
+    padding: .65rem;
+    border: 1px solid var(--line);
+    background: var(--white);
+  }
+  .code-frame {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+    overflow: hidden;
+    background: #fff;
+  }
+  .code-frame img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .community-card img { object-fit: cover; object-position: center 56%; }
+  .community-card .code-frame:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+  figcaption {
+    display: grid;
+    gap: .12rem;
+    padding: .65rem .15rem .1rem;
+    text-align: center;
+    font-family: var(--sans);
+  }
+  figcaption strong { font-size: .9rem; }
+  figcaption span { color: var(--muted); font-size: .72rem; }
+
+  @media (max-width: 1000px) {
+    .support-shell { grid-template-columns: 1fr; }
+    .support-copy { position: static; }
+    .support-codes { justify-self: center; }
+  }
+  @media (max-width: 520px) {
+    .support-codes { grid-template-columns: 1fr; }
+    .support-card { width: min(100%, 180px); margin-inline: auto; }
+  }
+</style>

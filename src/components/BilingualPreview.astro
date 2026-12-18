@@ -1,0 +1,11 @@
+---
+import { chapters } from '../data/chapters';
+import { readerTexts } from '../data/reader-texts';
+---
+<section class="section" aria-labelledby="chinese-english"><div class="container">
+  <p class="eyebrow">Keep the original close</p><h2 id="chinese-english">Read the Tao Te Ching in Chinese and English</h2>
+  <p class="intro">Read the traditional Chinese beside ReadTao’s plain-English interpretation, then open a chapter for its meaning and reflection. These examples introduce naming, water and leadership.</p>
+  <div class="samples">{[1,8,17].map(number=>{const chapter=chapters[number-1];return <article><h3><a href={`/tao-te-ching/${chapter.slug}/`}>Chapter {number}: {chapter.title} →</a></h3><div class="parallel"><div><p class="eyebrow">Original Chinese</p><p lang="zh-Hant">{readerTexts[number-1]}</p></div><div><p class="eyebrow">Plain-English interpretation</p><p>{chapter.plainEnglish}</p><a href={`/zh/daodejing/${number}/`}>Chinese notes, pinyin &amp; editions ↗</a></div></div></article>})}</div>
+  <p class="intro">For the complete book, use the <a href="#all-chapters">81-chapter directory below</a>. To compare English word choices, see our <a href="/books/">guide to books and translations</a>.</p>
+</div></section>
+<style>.intro{max-width:780px;color:var(--muted);line-height:1.8}.samples{display:grid;gap:1.25rem;margin:2rem 0}.samples article{padding:clamp(1.1rem,3vw,2rem);border:1px solid var(--line);background:var(--white)}.samples h3{margin:0 0 1.25rem}.parallel{display:grid;grid-template-columns:1fr 1fr;gap:2rem}.parallel p[lang]{font-size:1.15rem;line-height:2}.parallel a{font:.78rem/1.5 var(--sans)}@media(max-width:700px){.parallel{grid-template-columns:1fr;gap:1rem}}</style>

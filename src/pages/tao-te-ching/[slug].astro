@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ChapterShare from '../../components/ChapterShare.astro';
+import { chapters, type TaoChapter } from '../../data/chapters';
+import { topics } from '../../data/topics';
+import { SITE } from '../../config';
+import { chapterReadingGuides } from '../../data/chapter-reading-guides';
+
+export function getStaticPaths() { return chapters.map((chapter) => ({ params: { slug: chapter.slug }, props: { chapter } })); }
+const { chapter } = Astro.props as { chapter: TaoChapter };
+const prev = chapters[chapter.number - 2];
+const next = chapters[chapter.number];
+const relatedTopics = topics.filter(t => chapter.tags.includes(t.slug)).slice(0, 4);
+const url = `${SITE.url}/tao-te-ching/${chapter.slug}/`;
+const shareCardPath = `/og/tao-te-ching/${chapter.slug}.png${import.meta.env.DEV ? '/' : ''}`;
+const shareCard = `${SITE.url}${shareCardPath}`;
+const genericSummaryMarker = `Chapter ${chapter.number} asks`;
+const guide = chapterReadingGuides[chapter.number];
+const conciseSummary = chapter.summary.includes(genericSummaryMarker)
+  ? chapter.summary.split(genericSummaryMarker)[0].trim()
+  : chapter.summary;
+const hasEditorialReflection = !chapter.modernReflection.includes('can be practiced by pausing before adding more pressure');
+const specificKeyIdeas = chapter.keyIdeas.filter((idea) => idea !== 'Lasting change does not need self-display.');
+const generatedDescription = `Read Tao Te Ching Chapter ${chapter.number}, “${chapter.title},” in original Chinese and clear English. ${conciseSummary}`;
+const pageDescription = guide?.description || (chapter.number === 1 || chapter.number === 7
+  ? chapter.seoDescription
+  : generatedDescription.length <= 160
+    ? generatedDescription
+    : `${generatedDescription.slice(0, 157).replace(/\s+\S*$/, '')}…`);
+const jsonLd = [
+  {'@context':'https://schema.org','@type':'Article',headline:`Tao Te Ching Chapter ${chapter.number}: ${chapter.title}`,description:pageDescription,url,image:shareCard,inLanguage:['en','zh-Hant'],author:{'@type':'Organization',name:'ReadTao',url:SITE.url},publisher:{'@type':'Organization',name:'ReadTao',url:SITE.url},isPartOf:{'@type':'Book',name:'Tao Te Ching'}},
+  {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
+    {'@type':'ListItem',position:1,name:'Home',item:`${SITE.url}/`},{'@type':'ListItem',position:2,name:'Tao Te Ching',item:`${SITE.url}/tao-te-ching/`},{'@type':'ListItem',position:3,name:`Chapter ${chapter.number}`,item:url}
+  ]}
+];
+---
+<BaseLayout title={chapter.seoTitle} description={pageDescription} shareCard={shareCardPath} shareText={chapter.shareQuote} type="article" jsonLd={jsonLd}>
+  <article class="reading prose">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> · <a href="/tao-te-ching/">Tao Te Ching</a> · Chapter {chapter.number}</nav>
+    <header><p class="eyebrow">Tao Te Ching · Chapter {chapter.number} of 81</p><h1>Tao Te Ching Chapter {chapter.number}: <span>{chapter.title}</span></h1><nav class="on-this-page" aria-label="On this page"><a href="#original">Original Chinese</a><a href="#english">Plain English</a><a href="#meaning">Chapter meaning</a></nav></header>
+    <section aria-labelledby="original"><h2 id="original">Original Chinese</h2><p lang="zh-Hant" class="chinese">{chapter.chinese}</p><p class="source-note">Received traditional text · punctuation omitted to preserve the compact source form</p><p class="source-note"><a href={`/zh/daodejing/${chapter.number}/`}>Read Chapter {chapter.number} with Chinese notes, pinyin and edition comparisons →</a></p></section>
+    <section aria-labelledby="english"><h2 id="english">Plain English</h2><p class="lead">{chapter.plainEnglish}</p><p class="source-note">ReadTao plain-English interpretation</p></section>
+    <section aria-labelledby="meaning"><h2 id="meaning">What Chapter {chapter.number} Means</h2>{guide ? guide.meaning.map((paragraph)=><p>{paragraph}</p>) : <p>{conciseSummary}</p>}</section>
+    <section aria-labelledby="ideas"><h2 id="ideas">Key Ideas</h2><ul>{specificKeyIdeas.map(idea => <li>{idea}</li>)}</ul></section>
+    {(guide || hasEditorialReflection) && <section aria-labelledby="modern"><h2 id="modern">Tao Wisdom for Modern Life</h2><p>{guide?.practice || chapter.modernReflection}</p></section>}
+    <section class="quote" aria-labelledby="reflect"><p class="eyebrow">A question to reflect on</p><h2 id="reflect">{guide?.question || chapter.reflectionQuestion}</h2></section>
+    <section><h2>Related Topics</h2><div>{relatedTopics.map(topic => <a class="tag" href={`/topics/${topic.slug}/`}>{topic.name}</a>)}</div></section>
+    <aside class="quote"><p>{chapter.shareQuote}</p><small>ReadTao Reflection · Chapter {chapter.number}</small></aside>
+    <ChapterShare chapterNumber={chapter.number} title={chapter.seoTitle} quote={chapter.shareQuote} url={url} cardUrl={shareCardPath} />
+    <nav class="chapter-nav" aria-label="Chapter navigation">
+      {prev ? <a href={`/tao-te-ching/${prev.slug}/`}>← Chapter {prev.number}<br />{prev.title}</a> : <span></span>}
+      <a class="all" href="/tao-te-ching/">All Chapters</a>
+      {next ? <a href={`/tao-te-ching/${next.slug}/`}>Chapter {next.number} →<br />{next.title}</a> : <span></span>}
+    </nav>
+  </article>
+</BaseLayout>
+<style>
+  article{padding-bottom:3rem}header{padding:2rem 0 4rem;border-bottom:1px solid var(--line)}h1{font-size:clamp(2.5rem,7vw,4.8rem)}h1 span{display:block;margin-top:.25rem;color:var(--red);font-size:.48em;line-height:1.25}.on-this-page{display:flex;flex-wrap:wrap;gap:.65rem 1.15rem;margin-top:1.75rem}.on-this-page a{font:650 .76rem/1.35 var(--sans)}.lead{font-size:1.25rem}.source-note{font:italic .78rem/1.5 var(--sans);color:var(--muted)}.quote h2{margin:.35rem 0;font-size:1.65rem}.quote small{font:600 .72rem/1 var(--sans);color:var(--muted)}
+</style>

@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { topics, type Topic } from '../../data/topics';
+import { chapters } from '../../data/chapters';
+import { topicReadingGuides } from '../../data/topic-reading-guides';
+import { SITE } from '../../config';
+export function getStaticPaths(){return topics.map(topic=>({params:{slug:topic.slug},props:{topic}}));}
+const {topic}=Astro.props as {topic:Topic};
+const related=chapters.filter(c=>c.tags.includes(topic.slug));
+const guide=topicReadingGuides[topic.slug];
+const guidedNumbers=new Set(guide?.passages.map(passage=>passage.chapter));
+const moreChapters=guide ? related.filter(chapter=>!guidedNumbers.has(chapter.number)) : related;
+const questions=guide?.questions || [
+  [`How can I explore ${topic.name.toLowerCase()} in the Tao Te Ching?`, 'Read two related chapters side by side. Notice where their images agree and where they resist a single definition.'],
+  ['Are these modern reflections literal translations?', 'No. ReadTao’s English interpretations and practical reflections are editorial readings. Compare them with the original Chinese and other translations.'],
+];
+const rawDescription = `${topic.description} Explore related Tao Te Ching chapters and a practical modern interpretation.`;
+const metaDescription = rawDescription.length <= 160
+  ? rawDescription
+  : `${rawDescription.slice(0, 157).replace(/\s+\S*$/, '')}…`;
+const description=guide ? 'Explore desire in the Tao Te Ching through Chapters 12, 19, 44 and 46: attention, simplicity, knowing enough, and a practical reflection on wanting.' : metaDescription;
+const jsonLd=[
+  {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
+    {'@type':'ListItem',position:1,name:'Home',item:`${SITE.url}/`},
+    {'@type':'ListItem',position:2,name:'Topics',item:`${SITE.url}/topics/`},
+    {'@type':'ListItem',position:3,name:topic.name,item:`${SITE.url}/topics/${topic.slug}/`},
+  ]},
+];
+---
+<BaseLayout title={`${topic.name} in the Tao Te Ching: Meaning & Chapters | ReadTao`} description={description} jsonLd={jsonLd}>
+  <article class="reading prose topic">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> · <a href="/topics/">Topics</a> · {topic.name}</nav>
+    <p class="eyebrow">Tao Te Ching topic</p><h1>{topic.name} in the Tao Te Ching</h1>
+    <h2>What it means</h2><p class="lead">{topic.description}</p>
+    {guide && <>
+      {guide.introduction.map(paragraph=><p>{paragraph}</p>)}
+      <nav class="passage-links" aria-label="Passages in this guide">{guide.passages.map(passage=><a href={`#chapter-${passage.chapter}`}>Chapter {passage.chapter}</a>)}</nav>
+      <h2>A chapter-by-chapter reading</h2>
+      {guide.passages.map(passage=><section class="passage" aria-labelledby={`chapter-${passage.chapter}`}>
+        <p class="eyebrow">Chapter {passage.chapter}</p><h3 id={`chapter-${passage.chapter}`}>{passage.heading}</h3>
+        <blockquote lang="zh-Hant">{passage.quote}</blockquote><p>{passage.explanation}</p>
+        <a href={`/tao-te-ching/chapter-${passage.chapter}/`}>Read Chapter {passage.chapter} in Chinese and English →</a>
+      </section>)}
+      <p class="source-note">The Chinese excerpts follow the received text displayed in the linked chapters, with punctuation added for reading. Explanations are ReadTao editorial interpretations.</p>
+    </>}
+    <h2>{guide ? 'More chapters to compare' : 'Where it appears in the Tao Te Ching'}</h2>
+    <p>This theme appears through different images and situations in the chapters below.</p>
+    <div class="grid cards">{moreChapters.map(c=><a class="card" href={`/tao-te-ching/${c.slug}/`}><p class="eyebrow">Chapter {c.number}</p><h3>{c.title}</h3><p>{c.plainEnglish}</p></a>)}</div>
+    <h2>A modern interpretation</h2><p>{guide?.practice || topic.modern}</p>
+    <h2>Frequently asked questions</h2>{questions.map(([question,answer])=><section><h3>{question}</h3><p>{answer}</p></section>)}
+    {guide && <nav class="related-reading" aria-label="Continue reading"><h2>Continue reading</h2><p>{guide.relatedTopics.map(slug=><a class="tag" href={`/topics/${slug}/`}>{topics.find(item=>item.slug===slug)?.name}</a>)}</p><a href="/daily-tao/">Take one chapter into your daily reading →</a></nav>}
+  </article>
+</BaseLayout>
+<style>.topic{padding:2rem 0 6rem}.lead{font-size:1.25rem}.cards{width:calc(100% + 14rem);margin-left:-7rem;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.passage-links{display:flex;flex-wrap:wrap;gap:.7rem 1.25rem;margin:1.5rem 0;font:650 .8rem/1.5 var(--sans)}.passage{margin:2rem 0;padding-top:1rem;border-top:1px solid var(--line)}.passage h3{margin-top:.4rem}.passage blockquote{margin:1rem 0;padding-left:1rem;border-left:2px solid var(--red);font-size:1.3rem}.passage>a,.related-reading>a{font:650 .8rem/1.5 var(--sans)}.source-note{font:.76rem/1.6 var(--sans);color:var(--muted)}.related-reading{margin-top:3rem;border-top:1px solid var(--line)}@media(max-width:900px){.cards{width:100%;margin-left:0}}</style>

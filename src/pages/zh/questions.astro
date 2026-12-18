@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import categories from '../../data/tao-life-questions.json';
+import { chineseChapterTags } from '../../data/tao-chapter-tags';
+import { SITE } from '../../config';
+const questions = categories.flatMap(category => category.questions);
+const quoteFor = (chapter: number) => chineseChapterTags.find(item => item.number === chapter)!.quote;
+const title = '道德经百问百答｜100个生活场景问题与解读 · 读道';
+const description = '道德经百问百答：从情绪内耗、人际边界、工作协作、家庭陪伴到欲望取舍，整理100个生活与读经问题，附经文摘句、现代解读、行动建议和原章链接。';
+const url = `${SITE.url}/zh/questions/`;
+const jsonLd = [
+  {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
+    {'@type':'ListItem',position:1,name:'中文首页',item:`${SITE.url}/zh/`},
+    {'@type':'ListItem',position:2,name:'道德经百问百答',item:url},
+  ]},
+  {'@context':'https://schema.org','@type':'FAQPage',inLanguage:'zh-CN',url,mainEntity:questions.map(item=>({
+    '@type':'Question',name:item.question,url:`${url}#${item.id}`,
+    acceptedAnswer:{'@type':'Answer',text:`${item.answer} 试着做：${item.action}`,url:`${url}#${item.id}`},
+  }))},
+];
+---
+<BaseLayout title={title} description={description} lang="zh-CN" jsonLd={jsonLd}>
+  <header class="questions-hero container">
+    <nav class="breadcrumbs" aria-label="面包屑导航"><a href="/zh/">中文首页</a> / 道德经百问百答</nav>
+    <p class="eyebrow">从一个生活问题，读回一章经典</p>
+    <h1>道德经<br /><em>百问百答</em></h1>
+    <p class="intro">心里很乱、关系很累、工作卡住，或只是有一句经文读不懂。<br />从你正在经历的事情出发，找一句值得慢慢读的话。</p>
+    <p class="collection-note">10个场景 · 100个问题 · 经句与原章对读</p>
+    <div class="quick-questions"><span>可以先读</span>{[questions[10],questions[40],questions[80],questions[90]].map(item=><a href={`#${item.id}`}>{item.question}</a>)}</div>
+  </header>
+  <div class="container questions-layout">
+    <aside class="scene-directory" aria-label="按场景阅读"><p class="eyebrow">你正在经历什么？</p><nav>{categories.map(category=><a href={`#${category.id}`}><span>{category.title}</span><small>10问</small></a>)}</nav><a class="back-directory" href="/zh/daodejing/">回到八十一章全文 →</a></aside>
+    <div class="question-content" role="region" aria-label="百问百答内容">
+      <form class="question-filters" role="search" hidden data-filters>
+        <div><label for="question-search">搜索问题、经句或回答</label><input id="question-search" type="search" placeholder="试试：不争、知足、工作、孩子……" autocomplete="off" /></div>
+        <div><label for="question-category">选择场景</label><select id="question-category"><option value="all">全部场景</option>{categories.map(category=><option value={category.id}>{category.title}</option>)}</select></div>
+        <div class="filter-actions"><p role="status" aria-live="polite" data-result-count>共100个问题</p><button type="reset">重置</button><button type="button" data-expand>展开当前结果</button><button type="button" data-collapse>收起回答</button></div>
+      </form>
+      <p class="reading-note">这些问题按生活场景编写，回答为读道的现代阅读解读。经句采用本站王弼本的简体摘句；应用时请结合具体处境，也可以回到原章、译文和古注继续比较。</p>
+      <p class="empty-state" data-empty hidden>暂时没有找到相关问题。可以缩短关键词，或切换到“全部场景”再试。</p>
+      {categories.map((category,index)=><section class="question-group" id={category.id} data-group>
+        <header><p class="eyebrow">场景 {String(index+1).padStart(2,'0')}</p><h2>{category.title}</h2><p>{category.intro}</p></header>
+        {category.questions.map(item=><details class="question-item" id={item.id} data-question data-category={category.id} open={item.id==='q-001'}>
+          <summary><span class="question-number">{item.id.slice(2)}</span><h3>{item.question}</h3><span class="toggle" aria-hidden="true">＋</span></summary>
+          <div class="answer">
+            <blockquote><p lang="zh-Hans">{quoteFor(item.chapter)}</p><cite><a href={`/zh/daodejing/${item.chapter}/#original`}>《道德经》第{item.chapter}章 · 经文摘句 ↗</a></cite></blockquote>
+            <p>{item.answer}</p>
+            <div class="try-it"><strong>试着做一件小事</strong><p>{item.action}</p></div>
+            <nav aria-label="本题延伸阅读"><a href={`/zh/daodejing/${item.chapter}/`}>读第{item.chapter}章原文、注释与译文 →</a><a href={`#${item.id}`}>本题链接</a></nav>
+          </div>
+        </details>)}
+      </section>)}
+      <aside class="continue-reading"><p class="eyebrow">带着问题继续读</p><h2>答案可以成为下一次阅读的起点。</h2><p>挑一题，回到原章，看看你的理解是否会改变。也欢迎在共读交流中，带来你自己的生活问题。</p><div class="button-row"><a class="button primary" href="/zh/gongdu/">参加道德经共读</a><a class="button" href="/zh/daodejing/">浏览八十一章</a></div></aside>
+    </div>
+  </div>
+</BaseLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  const search = document.querySelector<HTMLInputElement>('#question-search');
+  const select = document.querySelector<HTMLSelectElement>('#question-category');
+  const items = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-question]'));
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-group]'));
+  const status = document.querySelector<HTMLElement>('[data-result-count]');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+  const searchable = new Map(items.map(item=>[item,(item.textContent||'').toLocaleLowerCase()]));
+  function filter() {
+    const terms = (search?.value||'').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    let count = 0;
+    for (const item of items) {
+      const matches = (!select || select.value==='all' || select.value===item.dataset.category) && terms.every(term=>searchable.get(item)!.includes(term));
+      item.hidden=!matches;
+      if(matches) count++;
+    }
+    for(const group of groups) group.hidden=!items.some(item=>!item.hidden && group.contains(item));
+    if(status) status.textContent=`找到 ${count} / ${items.length} 个问题`;
+    if(empty) empty.hidden=count>0;
+  }
+  function openHash() {
+    const id=location.hash.slice(1);
+    const target=document.getElementById(id);
+    if(!target || !(target.matches('[data-question]') || target.matches('[data-group]'))) return;
+    if(search) search.value='';
+    if(select) select.value='all';
+    filter();
+    if(target instanceof HTMLDetailsElement) target.open=true;
+    target.scrollIntoView({block:'start'});
+  }
+  if(form) {
+    form.hidden=false;
+    form.addEventListener('submit',event=>event.preventDefault());
+    form.addEventListener('reset',()=>queueMicrotask(filter));
+    search?.addEventListener('input',filter);
+    select?.addEventListener('change',filter);
+    form.querySelector('[data-expand]')?.addEventListener('click',()=>items.filter(item=>!item.hidden).forEach(item=>item.open=true));
+    form.querySelector('[data-collapse]')?.addEventListener('click',()=>items.forEach(item=>item.open=false));
+    window.addEventListener('hashchange',openHash);
+    // Re-clicking a current hash should also clear filters and reopen its answer.
+    document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach(link=>link.addEventListener('click',()=>{if(link.hash===location.hash) openHash();}));
+    filter();
+    if(location.hash) openHash();
+  }
+</script>
+<style>
+  .questions-hero{padding-bottom:3rem}.questions-hero .breadcrumbs{margin-bottom:2.5rem}.questions-hero h1{font-size:clamp(3rem,7vw,5.5rem);line-height:1.15}.questions-hero em{font-style:normal;color:var(--red)}.intro{font-size:clamp(1rem,2vw,1.2rem);max-width:720px;margin-top:1.5rem;color:var(--muted)}.collection-note{font:650 .8rem/1.6 var(--sans)}.quick-questions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.5rem;align-items:center}.quick-questions span{font:.75rem/1.5 var(--sans);color:var(--muted)}.quick-questions a{padding:.5rem .7rem;border:1px solid var(--line);font:.8rem/1.5 var(--sans);text-decoration:none}
+  .questions-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem);padding-bottom:5rem}.scene-directory{align-self:start;position:sticky;top:1.5rem}.scene-directory nav{display:grid}.scene-directory nav a{display:flex;justify-content:space-between;gap:.5rem;padding:.7rem 0;border-bottom:1px solid var(--line);text-decoration:none;font:600 .88rem/1.4 var(--sans)}.scene-directory small{color:var(--muted);font-weight:400}.back-directory{display:block;margin-top:1.5rem;font:.78rem/1.5 var(--sans)}.question-content{min-width:0}.question-filters{display:grid;grid-template-columns:minmax(0,1fr) 165px;gap:1rem;padding:1.25rem;background:var(--paper-deep);border:1px solid var(--line)}label{display:block;font:650 .8rem/1.5 var(--sans);margin-bottom:.5rem}input,select{width:100%;min-width:0;min-height:46px;border:1px solid var(--line);background:var(--white);color:var(--ink);padding:.65rem;font:.9rem/1.4 var(--sans)}.filter-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}.filter-actions p{margin:0 auto 0 0;font:.8rem/1.5 var(--sans);color:var(--muted)}button{padding:.4rem .7rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font:.78rem/1.4 var(--sans)}.reading-note{margin:1.25rem 0 2rem;font:.82rem/1.8 var(--sans);color:var(--muted)}.empty-state{padding:2rem;border:1px dashed var(--line)}.question-group{scroll-margin-top:1.5rem;margin-bottom:3rem}.question-group>header{padding:1.5rem 0 1rem}.question-group h2{margin:.35rem 0 .6rem;font-size:clamp(1.6rem,3vw,2.2rem)}.question-group>header>p:last-child{color:var(--muted);font-size:.9rem}
+  .question-item{scroll-margin-top:1.5rem;border-top:1px solid var(--line);background:rgba(255,253,250,.4)}.question-item:last-child{border-bottom:1px solid var(--line)}summary{display:flex;align-items:baseline;gap:1rem;padding:1.1rem;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}.question-number{font:500 .72rem/1.5 var(--sans);color:var(--red)}summary h3{flex:1;margin:0;font:650 1rem/1.7 var(--sans)}.toggle{color:var(--red)}details[open] .toggle{transform:rotate(45deg)}details[open] summary{background:var(--paper-deep)}.answer{padding:1.25rem clamp(1rem,3vw,2rem) 1.75rem;overflow-wrap:anywhere}.answer>p{line-height:1.95}.answer blockquote{margin:0 0 1.3rem;padding-left:1rem;border-left:2px solid var(--red)}blockquote p{font-size:1.2rem;margin:0 0 .5rem}cite{font:normal .75rem/1.6 var(--sans);color:var(--muted)}.try-it{padding:1rem;background:var(--paper-deep)}.try-it strong{font:650 .78rem/1.5 var(--sans);color:var(--red)}.try-it p{margin:.4rem 0 0;font-size:.92rem}.answer nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.8rem;margin-top:1.25rem;font:.76rem/1.5 var(--sans)}.continue-reading{border-top:1px solid var(--line);padding-top:2rem}.continue-reading h2{font-size:1.7rem;line-height:1.5}.continue-reading>p:not(.eyebrow){color:var(--muted)}[hidden]{display:none!important}
+  @media(max-width:850px){.questions-layout{grid-template-columns:1fr}.scene-directory{position:static}.scene-directory nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem}.back-directory{margin-top:1rem}.questions-hero{padding-bottom:1.75rem}}
+  @media(max-width:520px){.question-filters{grid-template-columns:1fr}.filter-actions{grid-column:1}.filter-actions p{width:100%}summary{gap:.6rem;padding:1rem .75rem}.questions-hero .breadcrumbs{margin-bottom:1.75rem}.quick-questions a{width:100%}}
+</style>

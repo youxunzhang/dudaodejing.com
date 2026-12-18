@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="About ReadTao | Slow Reading of the Tao Te Ching" description="ReadTao is an independent project for reading and understanding the Tao Te Ching slowly, with original Chinese and clear English reflections.">
+  <article class="reading prose page">
+    <p class="eyebrow">About the project</p>
+    <h1>Read slowly.<br />Live simply.</h1>
+    <p class="lead">ReadTao is an independent project for reading and understanding the Tao Te Ching slowly.</p>
+    <p>The site keeps the original Chinese close to a clear English interpretation, then adds a short explanation and a question for reflection. It is built for readers, not for endless feeds.</p>
+
+    <h2>Editorial approach</h2>
+    <p>Classical Chinese is compact and allows multiple readings. Our English text is labeled as an interpretation rather than a definitive translation. Historical uncertainty is stated plainly. Modern sayings are not attributed to Lao Tzu without a traceable chapter source.</p>
+
+    <h2>Sources and copyright</h2>
+    <p>The classical Chinese text is ancient. English reflections and explanations on ReadTao are original site copy. We do not reproduce copyrighted modern translations.</p>
+
+    <h2>Corrections</h2>
+    <p>Textual variants and translation choices deserve care. If you notice a possible error, <a href="mailto:youxun2023@gmail.com">email youxun2023@gmail.com</a> with the page address, chapter number and the wording you are comparing. Source and interpretation labels are kept visible so a correction can be checked against the text.</p>
+
+    <section class="read-together" id="read-together" aria-labelledby="read-together-title">
+      <div>
+        <p class="eyebrow">Read together · 一起读经</p>
+        <h2 id="read-together-title">Read the Tao Te Ching Together</h2>
+        <p>I’m Youxun Zhang, the creator of ReadTao. I made this site in the hope that the classics might feel less distant: we can begin by hearing one line, reading one chapter, and allowing understanding to grow through return.</p>
+        <p>If you are also reading the Tao Te Ching, you are welcome to connect with me on WeChat or by email. We can exchange thoughts about pronunciation, different editions, reading practices, and what these ancient words might mean in everyday life.</p>
+        <p class="wechat-note"><strong>扫码添加微信，请备注「读道」</strong><br />Scan the QR code and include “ReadTao” in your request.</p>
+        <p class="email-contact"><strong>Email · 邮箱</strong><br /><a href="mailto:youxun2023@gmail.com">youxun2023@gmail.com</a></p>
+      </div>
+      <figure>
+        <img src="/images/wechat-readtao.png" width="972" height="1450" loading="lazy" decoding="async" alt="Youxun Zhang's WeChat QR code; include ReadTao in your request" />
+        <figcaption>WeChat · 微信</figcaption>
+      </figure>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .page{padding:clamp(4rem,8vw,7rem) 0}.lead{font-size:1.3rem}
+  .read-together{margin-top:clamp(4rem,8vw,7rem);padding:clamp(2rem,5vw,4rem);display:grid;grid-template-columns:minmax(0,1fr) 220px;align-items:center;gap:clamp(2rem,6vw,4.5rem);background:var(--green);color:var(--paper)}
+  .read-together h2{margin:.45rem 0 1.4rem;color:var(--paper)}.read-together p{color:rgba(247,242,231,.78)}.read-together .eyebrow{color:#e49b8f}.wechat-note{margin-top:1.8rem!important;font:500 .78rem/1.7 var(--sans)}.wechat-note strong{color:var(--paper);letter-spacing:.06em}
+  .email-contact{margin:1.2rem 0 0;font:500 .85rem/1.7 var(--sans)}.email-contact strong,.email-contact a{color:var(--paper)}.email-contact a{overflow-wrap:anywhere}
+  figure{margin:0;padding:.85rem;background:white}figure img{width:100%;height:auto;display:block}figcaption{padding:.7rem .2rem .1rem;color:#686b66;text-align:center;font:600 .68rem/1.4 var(--sans);letter-spacing:.1em}
+  @media(max-width:650px){.read-together{grid-template-columns:1fr}.read-together figure{width:min(250px,100%);justify-self:center}}
+</style>

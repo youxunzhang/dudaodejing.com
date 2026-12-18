@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RandomButton from '../components/RandomButton.astro';
+import { chapters } from '../data/chapters';
+import { chapterReadingGuides } from '../data/chapter-reading-guides';
+import { dailyReadingIndex, dailyReadingDate } from '../data/daily-reading';
+import { SITE } from '../config';
+const now = new Date();
+const chapter = chapters[dailyReadingIndex(now)];
+const yesterday = chapters[dailyReadingIndex(new Date(now.getTime() - 86_400_000))];
+const tomorrow = chapters[dailyReadingIndex(new Date(now.getTime() + 86_400_000))];
+const guide = chapterReadingGuides[chapter.number];
+const date = dailyReadingDate(now);
+const jsonLd = [{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
+  {'@type':'ListItem',position:1,name:'Home',item:`${SITE.url}/`},
+  {'@type':'ListItem',position:2,name:'Daily Tao',item:`${SITE.url}/daily-tao/`},
+]}];
+---
+<BaseLayout title="Daily Tao Te Ching Reading: Today's Chapter | ReadTao" description="Read today's Tao Te Ching chapter in original Chinese and clear English, with a reflection question and a simple daily reading practice." jsonLd={jsonLd}>
+  <article class="reading prose daily">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> · Daily Tao</nav>
+    <p class="eyebrow">Daily Tao · <span data-daily-field="date">{date}</span></p>
+    <h1>Daily Tao Te Ching Reading</h1>
+    <p class="lead">One chapter, a few quiet minutes. Read today’s original Chinese alongside ReadTao’s plain-English interpretation, then carry one question into the rest of your day.</p>
+    <div class="panel">
+      <p class="eyebrow">Today’s reading · Chapter <span data-daily-field="number">{chapter.number}</span></p>
+      <h2 data-daily-field="title">{chapter.title}</h2>
+      <h3>Original Chinese</h3><p lang="zh-Hant" class="chinese" data-daily-field="chinese">{chapter.chinese}</p>
+      <h3>Plain English</h3><p class="lead" data-daily-field="english">{chapter.plainEnglish}</p>
+      <p class="source-note">ReadTao’s interpretive paraphrase; compare the original and other translations as you read.</p>
+      <h3>A reflection for today</h3><p data-daily-field="reflection">{guide?.practice || chapter.modernReflection}</p>
+      <blockquote><p data-daily-field="question">{guide?.question || chapter.reflectionQuestion}</p></blockquote>
+      <div class="button-row"><a class="button primary" data-daily-link="full" href={`/tao-te-ching/${chapter.slug}/`}>Read Chapter <span data-daily-field="number">{chapter.number}</span> in full</a><RandomButton>Another random Tao</RandomButton></div>
+      <p class="source-note"><a data-daily-link="chinese" href={`/zh/daodejing/${chapter.number}/`}>Read this chapter with Chinese notes, pinyin and edition comparisons →</a></p>
+    </div>
+    <nav class="daily-neighbors" aria-label="Readings around today"><a data-daily-link="previous" href={`/tao-te-ching/${yesterday.slug}/`}><span aria-hidden="true">← </span><span data-daily-field="previous-label">Yesterday · Chapter {yesterday.number}</span></a><a data-daily-link="next" href={`/tao-te-ching/${tomorrow.slug}/`}><span data-daily-field="next-label">Tomorrow · Chapter {tomorrow.number}</span><span aria-hidden="true"> →</span></a></nav>
+    <section aria-labelledby="daily-practice"><h2 id="daily-practice">A simple daily reading practice</h2><ol><li>Read the chapter once without trying to solve it.</li><li>Read it again, noticing one image, contrast or unexpected turn.</li><li>Use the reflection question to connect the passage with a concrete situation.</li><li>Return to the full chapter when you want more context. There is no need to finish the whole book at once.</li></ol></section>
+    <section aria-labelledby="daily-cycle"><h2 id="daily-cycle">How today’s chapter is chosen</h2><p>Our shared reading follows one continuous cycle: December 6, 2026 is Chapter 34. Each new day advances one chapter, and Chapter 81 is followed by Chapter 1. The cycle continues across calendar years.</p><p>The reading changes at midnight China Standard Time (UTC+8). Everyone receives the same chapter; readers elsewhere may see it change during their local day.</p><p>Prefer to follow your own pace? <a href="/tao-te-ching/">Choose any of the 81 chapters</a>, or explore a theme such as <a href="/topics/desire/">desire</a>, <a href="/topics/contentment/">contentment</a> or <a href="/topics/wu-wei/">wu wei</a>.</p></section>
+    <nav class="more-reading" aria-label="More ways to read"><a href="/tao-te-ching/">Browse all 81 Tao Te Ching chapters</a><a href="/tao-te-ching/chapter-1/">Start with Tao Te Ching Chapter 1</a><a href="/daodejing/">Listen to the original Chinese</a></nav>
+  </article>
+</BaseLayout>
+<style>.daily{padding:clamp(3rem,7vw,6rem) 0}.lead{font-size:1.15rem}.panel{margin:3rem 0 1rem;padding:clamp(1.2rem,5vw,3rem);border:1px solid var(--line);background:rgba(255,255,255,.35)}.panel h2{margin-top:.3rem}.panel blockquote{margin:1.5rem 0;padding-left:1rem;border-left:2px solid var(--red)}.source-note{font:.78rem/1.6 var(--sans);color:var(--muted)}.daily-neighbors{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:3rem;font:650 .78rem/1.5 var(--sans)}.more-reading{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;padding-top:1.25rem;border-top:1px solid var(--line)}.more-reading a{font:650 .78rem/1.4 var(--sans)}</style>

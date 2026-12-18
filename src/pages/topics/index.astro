@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { topics } from '../../data/topics';
+---
+<BaseLayout title="Tao Te Ching Topics: Wu Wei, Water, Simplicity & More | ReadTao" description="Explore major Tao Te Ching themes including wu wei, simplicity, water, leadership, desire, stillness, and softness.">
+  <header class="reading intro"><p class="eyebrow">Ideas across the chapters</p><h1>Tao Topics</h1><p>The Tao Te Ching returns to a small group of images and ideas from different angles. Use these topic guides to follow one thread across several chapters.</p></header>
+  <section class="section"><div class="container grid cards">{topics.map(t=><a class="card" href={`/topics/${t.slug}/`}><p class="eyebrow">Topic</p><h2>{t.name}</h2><p>{t.description}</p></a>)}</div></section>
+</BaseLayout>
+<style>.intro{padding:clamp(4rem,8vw,7rem) 0}.card h2{margin:.5rem 0;font-size:2rem}</style>

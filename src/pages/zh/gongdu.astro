@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config';
+
+const readings = [
+  { n: 1, theme: '给理解留一点余地', quote: '道可道，非常道', question: '有没有一种感受，你很难用语言说清？' },
+  { n: 8, theme: '向水学一点不争', quote: '上善若水', question: '在一件小事上，你能否换一种柔和的做法？' },
+  { n: 16, theme: '在往复中练习安静', quote: '致虚极，守静笃', question: '什么能让你从忙乱中慢慢安定下来？' },
+  { n: 22, theme: '不急着证明自己', quote: '曲则全', question: '有没有一次退让，反而让事情有了转机？' },
+  { n: 33, theme: '把目光转向自己', quote: '知人者智，自知者明', question: '你最近更清楚地认识到了自己的哪一点？' },
+  { n: 48, theme: '试着少做一点', quote: '为学日益，为道日损', question: '今天可以放下哪一种多余的干预或执着？' },
+  { n: 81, theme: '让真诚走在漂亮话前面', quote: '信言不美，美言不信', question: '什么样的话朴素，却曾给过你支持？' },
+];
+const title = '道德经共读｜一起读原文、听朗读、聊生活 · 读道';
+const description = '加入读道《道德经》共读：从一句原文、一次朗读、一个生活问题开始。提供七次入门选读、阅读方法与共读约定，扫码添加微信，申请加入读经交流社群。';
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'WebPage', name: title, description,
+  url: `${SITE.url}/zh/gongdu/`, inLanguage: 'zh-CN',
+  isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
+};
+---
+
+<BaseLayout title={title} description={description} lang="zh-CN" jsonLd={jsonLd}>
+  <div class="container breadcrumbs"><a href="/zh/">中文首页</a> · 道德经共读</div>
+  <section class="together-hero container" aria-labelledby="together-title">
+    <div>
+      <p class="eyebrow">读道 · 一起读经</p>
+      <h1 id="together-title">道德经共读<span>慢慢读，<br />一起懂。</span></h1>
+      <p class="lead">一个人读一句，一群人多一重理解。</p>
+      <p class="hero-note">八十一章，不急着读完。我们从原文出发，听一遍、读一章，带着自己的疑问和生活经验，再回来读一次。</p>
+      <div class="button-row"><a class="button red" href="#join">扫码申请加入共读</a><a class="button" href="#first-readings">先试读一章</a></div>
+      <p class="quiet-note">初读、重读都欢迎。可以提问，也可以先安静地读。</p>
+    </div>
+    <aside class="reading-note" aria-label="共读的三个起点">
+      <p class="eyebrow">从这里开始</p>
+      <p class="note-title">一句原文<br />一次朗读<br />一个问题</p>
+      <div class="note-rule"></div>
+      <p>读不懂的地方，不必急着跳过。<br />读懂的地方，也值得再问一遍。</p>
+      <a href="/zh/daodejing/1/">从第一章读起 →</a>
+    </aside>
+  </section>
+
+  <nav class="page-guide container" aria-label="共读页面导航"><a href="#how">怎么共读</a><a href="#first-readings">入门选读</a><a href="#agreement">共读约定</a><a href="#join">加入方式</a></nav>
+
+  <section class="section" id="how">
+    <div class="container">
+      <p class="eyebrow">给阅读一点日常的位置</p><h2>每天十来分钟，也能开始。</h2>
+      <p class="section-intro">下面是一种建议的共读方式。按自己的节奏来，不必为了赶进度而匆匆读过。</p>
+      <div class="practice-grid">
+        <article><span class="step">01 · 听与读</span><h3>先与原文见面</h3><p>读一遍原文，再听一遍朗读。遇到生字，用拼音跟读；暂时不懂的句子，先留着。</p><a href="/zh/pinyin/">打开拼音跟读 →</a></article>
+        <article><span class="step">02 · 对照与问</span><h3>多看一种理解</h3><p>借助注释和白话译文理解句意，有兴趣再对照王弼、苏辙古注。把疑惑写成一个具体问题。</p><a href="/zh/daodejing/">阅读原文与注释 →</a></article>
+        <article><span class="step">03 · 分享与重读</span><h3>让经文回到生活</h3><p>分享一句触动你的话，或一个真实的小经历。听听别人的理解，再回到原文，看看有没有新的发现。</p><a href="#join">找同读的人 →</a></article>
+      </div>
+      <div class="reflection"><span>一条共读笔记就够了</span><p>「今天我读到……，想到生活中的……，还想问……」</p><small>不必写成文章，一句感受、一个疑问，都可以成为交流的开始。</small></div>
+    </div>
+  </section>
+
+  <section class="section selection-section" id="first-readings">
+    <div class="container">
+      <div class="section-heading"><div><p class="eyebrow">七次入门选读</p><h2>先从与你有关的一章开始。</h2></div><a href="/zh/daodejing/">查看全部八十一章 →</a></div>
+      <p class="section-intro">这是一条按主题选择的入门路线，不是连续七章。可以每天选读一章，也可以在某一章多停留几天。题目与问题为读道的阅读提示，经句以各章原文为准。</p>
+      <div class="selection-list">
+        {readings.map((item, index) => <a class="selection-row" href={`/zh/daodejing/${item.n}/`}>
+          <span class="selection-index">0{index + 1}</span>
+          <div><span class="chapter-label">第 {item.n} 章 · {item.theme}</span><h3>{item.quote}</h3><p>{item.question}</p></div>
+          <span class="read-arrow" aria-label={`阅读第${item.n}章`}>读这一章 ↗</span>
+        </a>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="agreement">
+    <div class="container agreement-grid">
+      <div><p class="eyebrow">共读约定</p><h2>带着好奇来，<br />给彼此留余地。</h2><p class="section-intro">不需要有古文基础，也不需要先认同某一种解释。愿意认真读、认真听，就是很好的起点。</p></div>
+      <div class="agreements">
+        <article><h3>谈理解，也看出处</h3><p>尽量说清讨论的是哪一章、哪一句。区分原文、注家解释与个人体会，允许不同版本与读法并存。</p></article>
+        <article><h3>交流经验，不评判彼此</h3><p>可以不同意一种解释，仍然尊重提出它的人。不以“悟道”的高低判断别人，也不强迫分享私人经历。</p></article>
+        <article><h3>专注共读，少一点打扰</h3><p>围绕经文、朗读与生活展开交流，不刷屏、不发无关广告，不未经同意转发他人的聊天与个人信息。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="join-section" id="join" aria-labelledby="join-title">
+    <div class="container join-grid">
+      <div><p class="eyebrow">欢迎同读</p><h2 id="join-title">找一个地方，<br />把这一章聊下去。</h2><p>我是张优勋，读道网站的创建者。如果你也在读《道德经》，欢迎添加我的微信，申请加入读经交流社群。</p>
+        <ol class="join-steps"><li>用微信扫描本页二维码，或点开大图保存后识别。</li><li>添加时备注「读道共读」，也可以说说你正在读哪一章。</li><li>添加后沟通入群事宜，了解当前的共读安排。</li></ol>
+        <p class="join-note">这是我的个人微信二维码，扫码后先添加好友。共读时间与交流方式以添加后沟通为准。</p>
+        <a class="email" href="mailto:youxun2023@gmail.com">也可以邮件联系：youxun2023@gmail.com</a>
+      </div>
+      <figure class="join-card"><a href="/images/wechat-readtao.png" target="_blank" rel="noopener" aria-label="打开完整微信二维码"><img src="/images/wechat-readtao.png" width="972" height="1450" alt="张优勋的个人微信二维码，添加时备注读道共读" loading="lazy" decoding="async" /></a><figcaption><strong>扫码添加微信</strong><span>备注「读道共读」</span><a href="/images/wechat-readtao.png" target="_blank" rel="noopener">查看完整大图 ↗</a></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="section faq-section">
+    <div class="reading"><p class="eyebrow">开始之前</p><h2>你可能想问</h2>
+      <details open><summary>没有古文基础，可以参加吗？</summary><p>可以。从拼音、朗读与白话译文入手，一次理解一句就好。你提出的基础问题，也可能帮助其他初读的人。</p></details>
+      <details><summary>需要每天打卡、按时读完吗？</summary><p>本页的选读路线可以自主使用，不设完成期限。社群是否有阶段性的共读活动、如何参与，请添加微信后了解当期安排。</p></details>
+      <details><summary>应该用哪个版本？</summary><p>可以先用本站的原文与注释作为共同参照；手边已有书也可以继续使用。讨论时说明版本和章句，有异文时一起对照。<a href="/zh/compare/">打开版本对照</a>。</p></details>
+      <details><summary>暂时不加群，也能一起读吗？</summary><p>当然。七次选读、原文注释、拼音和朗读都可以直接使用。先从一章开始，想交流时再回来。</p></details>
+      <p class="closing">不急着读完，先让一句话，陪你过好今天。</p>
+      <div class="button-row"><a class="button primary" href="/zh/daodejing/1/">开始读第一章</a><a class="button" href="#join">加入共读</a></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .container.breadcrumbs{margin:1.5rem auto 2rem}
+  [id]{scroll-margin-top:2rem}.breadcrumbs{margin-bottom:2rem}.together-hero{display:grid;grid-template-columns:1.35fr .8fr;gap:clamp(2rem,6vw,6rem);align-items:center;padding-block:1rem 4rem}.together-hero h1{font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.25}.together-hero h1 span{display:block;margin-top:.6rem;font-size:clamp(3.6rem,7vw,6rem);color:var(--red);line-height:1.12}.lead{margin-top:1.6rem;font-size:1.35rem}.hero-note{max-width:35rem;color:var(--muted)}.quiet-note{margin:1rem 0 0;color:var(--muted);font:.8rem/1.7 var(--sans)}.reading-note{padding:clamp(1.5rem,4vw,3rem);border:1px solid var(--line);background:var(--paper-deep)}.note-title{margin:1.5rem 0;font-size:clamp(1.8rem,3vw,2.6rem);line-height:1.65}.note-rule{width:3rem;height:2px;background:var(--red);margin-bottom:1.5rem}.reading-note>p:last-of-type{color:var(--muted);font-size:.95rem}.reading-note>a,.practice-grid a,.section-heading>a{font:650 .85rem/1.6 var(--sans)}.page-guide{display:flex;flex-wrap:wrap;gap:1rem 2rem;padding-bottom:1.5rem}.page-guide a{font:600 .85rem/1.6 var(--sans)}h2{margin-top:.4rem}.section-intro{max-width:48rem;color:var(--muted)}.practice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem}.practice-grid article{padding:1.5rem;border:1px solid var(--line);background:var(--white);display:flex;flex-direction:column;align-items:start}.step,.chapter-label{color:var(--red);font:600 .8rem/1.7 var(--sans)}.practice-grid h3{margin:.9rem 0}.practice-grid p{color:var(--muted);font-size:.95rem}.practice-grid a{margin-top:auto}.reflection{margin-top:2rem;padding:1.5rem 2rem;border-left:3px solid var(--red);background:var(--paper-deep)}.reflection>span{color:var(--red);font:600 .8rem/1.5 var(--sans)}.reflection p{margin:.7rem 0;font-size:1.25rem}.reflection small{color:var(--muted)}.selection-section{background:var(--paper-deep)}.section-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem}.selection-list{margin-top:2rem;border-top:1px solid var(--line)}.selection-row{display:grid;grid-template-columns:3rem 1fr auto;gap:1.5rem;padding:1.7rem 0;border-bottom:1px solid var(--line);text-decoration:none;align-items:center}.selection-row:hover h3{color:var(--red)}.selection-index{align-self:start;color:var(--red);font-size:1.7rem}.selection-row h3{font-size:clamp(1.3rem,2.2vw,1.8rem);margin:.5rem 0}.selection-row p{margin:0;color:var(--muted);font-size:.95rem}.read-arrow{font:600 .8rem/1.6 var(--sans)}.agreement-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(2rem,6vw,6rem)}.agreements article+article{border-top:1px solid var(--line);padding-top:.5rem}.agreements p{color:var(--muted);font-size:.95rem}.join-section{padding:clamp(3.5rem,7vw,6rem) 0;background:var(--green);color:var(--paper)}.join-grid{max-width:1000px;display:grid;grid-template-columns:1fr 260px;gap:clamp(2rem,6vw,5rem);align-items:center}.join-section .eyebrow{color:#edb3a6}.join-section h2{font-size:clamp(2.2rem,4vw,3.6rem)}.join-steps{padding-left:1.3em}.join-steps li{padding-left:.3rem;margin-bottom:.7rem}.join-note{font:.85rem/1.9 var(--sans);color:#d0d8ce}.email{overflow-wrap:anywhere;font:.85rem/1.8 var(--sans)}.join-card{margin:0;padding:.85rem;background:var(--white);color:var(--ink)}.join-card img{display:block;width:100%;height:auto}.join-card figcaption{display:grid;gap:.25rem;text-align:center;padding:.8rem 0 .2rem;font:.85rem/1.7 var(--sans)}.join-card figcaption span{color:var(--red)}.join-card figcaption a{font-size:.75rem;color:var(--muted)}details{border-bottom:1px solid var(--line);padding:1.2rem 0}summary{cursor:pointer;font:600 1rem/1.7 var(--sans)}details p{margin:1rem 0 .3rem;color:var(--muted)}.closing{margin:2.5rem 0 1.5rem;font-size:1.3rem}
+  @media(max-width:760px){.together-hero{grid-template-columns:1fr;padding-bottom:2.5rem}.reading-note{max-width:100%}.note-title{font-size:1.8rem}.practice-grid,.agreement-grid{grid-template-columns:1fr}.section-heading{align-items:start;flex-direction:column}.join-grid{grid-template-columns:1fr}.join-card{width:min(100%,260px);margin-inline:auto}.selection-row{grid-template-columns:2rem 1fr;gap:.8rem}.read-arrow{grid-column:2}.reflection{padding:1.25rem}.page-guide{gap:.8rem 1.2rem}.together-hero h1 span{font-size:clamp(3.3rem,14vw,5rem)}}
+</style>

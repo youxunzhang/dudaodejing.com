@@ -1,0 +1,41 @@
+{
+  "name": "readtao",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "npm run check:data && astro check && astro build && node scripts/build-baidu-sitemap.mjs && node scripts/build-sites-worker.mjs && node scripts/audit-seo.mjs",
+    "preview": "astro preview",
+    "deploy": "wrangler deploy",
+    "check:deploy": "wrangler deploy --dry-run --outdir=.astro/worker-check",
+    "check": "astro check",
+    "check:seo": "node scripts/audit-seo.mjs && node --experimental-strip-types scripts/test-seo-routing.mjs && npm run check:daily",
+    "check:daily": "node --experimental-strip-types scripts/test-daily-reading.mjs",
+    "check:seo:live": "node --experimental-strip-types scripts/check-live-seo.mjs",
+    "check:data": "node --experimental-strip-types scripts/validate-tao-image-data.mjs && npm run check:readings && npm run check:pinyin && npm run check:questions && npm run check:live-reader",
+    "check:live-reader": "node --experimental-strip-types scripts/test-live-reading.mjs",
+    "check:questions": "node --experimental-strip-types scripts/validate-tao-questions.mjs",
+    "check:pinyin": "node --experimental-strip-types scripts/validate-tao-pinyin.mjs",
+    "check:readings": "node --experimental-strip-types scripts/validate-tao-readings.mjs",
+    "check:image-maker": "npm run check:data"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.6.0",
+    "astro": "^5.13.0",
+    "jszip": "^3.10.2",
+    "opencc-js": "^1.4.2",
+    "pinyin-pro": "^3.29.4",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/qrcode": "^1.5.6",
+    "esbuild": "0.27.7",
+    "miniflare": "5.20261104.0-beta",
+    "parse5": "^7.3.0",
+    "typescript": "^5.9.2",
+    "wrangler": "4.158.0"
+  }
+}

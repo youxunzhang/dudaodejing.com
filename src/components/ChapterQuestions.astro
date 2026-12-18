@@ -1,0 +1,7 @@
+---
+import categories from '../data/tao-life-questions.json';
+const {chapter} = Astro.props as {chapter:number};
+const questions=categories.flatMap(category=>category.questions).filter(item=>item.chapter===chapter).slice(0,4);
+---
+{questions.length>0 && <section class="chapter-questions" aria-labelledby="life-questions"><p class="eyebrow">把这一章放回生活</p><h2 id="life-questions">读完第{chapter}章，还可以问什么？</h2><ul>{questions.map(item=><li><a href={`/zh/questions/#${item.id}`}>{item.question}</a></li>)}</ul><p><a href="/zh/questions/">浏览道德经百问百答 →</a></p></section>}
+<style>.chapter-questions{margin-top:2rem;padding:1.5rem;border:1px solid var(--line);background:var(--white)}.chapter-questions h2{font-size:1.35rem;line-height:1.5;margin:.5rem 0 1rem}.chapter-questions ul{padding-left:1.2rem}.chapter-questions li{margin:.7rem 0;line-height:1.7}.chapter-questions>p:last-child{font:.8rem/1.5 var(--sans);margin:1rem 0 0}</style>

@@ -1,0 +1,147 @@
+---
+interface PrintableChapter {
+  number: number;
+  title?: string;
+  body: string;
+  alternateBody?: string;
+}
+
+interface Props {
+  lang: 'en' | 'zh-CN';
+  eyebrow: string;
+  heading: string;
+  introduction: string;
+  editionNote: string;
+  chapters: PrintableChapter[];
+  homeHref: string;
+  homeLabel: string;
+  alternateLabel?: string;
+  primaryLabel?: string;
+}
+
+const {
+  lang,
+  eyebrow,
+  heading,
+  introduction,
+  editionNote,
+  chapters,
+  homeHref,
+  homeLabel,
+  alternateLabel,
+  primaryLabel,
+} = Astro.props;
+const isChinese = lang === 'zh-CN';
+const hasAlternate = chapters.some((chapter) => chapter.alternateBody);
+---
+
+<div class="print-page" data-print-page data-print-layout="compact" data-text-version="primary">
+  <section class="print-hero no-print">
+    <div class="print-container">
+      <nav class="breadcrumbs" aria-label={isChinese ? '面包屑导航' : 'Breadcrumb'}><a href={homeHref}>{homeLabel}</a> / {heading}</nav>
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">{eyebrow}</p>
+          <h1>{heading}</h1>
+          <p class="lead">{introduction}</p>
+        </div>
+        <div class="print-summary" aria-label={isChinese ? '打印内容概要' : 'Print summary'}>
+          <strong>81</strong>
+          <span>{isChinese ? '章完整收录' : 'complete chapters'}</span>
+          <small>A4 · PDF · {isChinese ? '浏览器本地打印' : 'browser print'}</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="print-toolbar no-print" aria-label={isChinese ? '打印设置' : 'Print settings'}>
+    <div class="print-container toolbar-inner">
+      <label>
+        <span>{isChinese ? '打印排版' : 'Print layout'}</span>
+        <select data-layout-select>
+          <option value="compact">{isChinese ? '双栏省纸' : 'Compact two-column'}</option>
+          <option value="standard">{isChinese ? '单栏标准' : 'Standard one-column'}</option>
+          <option value="chapter">{isChinese ? '每章单独一页' : 'One chapter per page'}</option>
+        </select>
+      </label>
+      {hasAlternate && (
+        <label>
+          <span>{isChinese ? '经文字体' : 'Text version'}</span>
+          <select data-version-select>
+            <option value="primary">{primaryLabel}</option>
+            <option value="alternate">{alternateLabel}</option>
+          </select>
+        </label>
+      )}
+      <label>
+        <span>{isChinese ? '跳到章节' : 'Jump to chapter'}</span>
+        <select data-chapter-select>
+          {chapters.map((chapter) => <option value={`print-chapter-${chapter.number}`}>{isChinese ? `第 ${chapter.number} 章` : `Chapter ${chapter.number}`}{chapter.title ? ` · ${chapter.title}` : ''}</option>)}
+        </select>
+      </label>
+      <button class="print-button" type="button" data-print-button>{isChinese ? '打印 / 保存 PDF' : 'Print / Save as PDF'}</button>
+      <p class="toolbar-note" aria-live="polite" data-print-status>{isChinese ? '打印时会自动隐藏网站菜单和按钮。' : 'Site navigation and controls are hidden automatically when printing.'}</p>
+    </div>
+  </section>
+
+  <article class="print-book print-container">
+    <header class="book-heading">
+      <p class="book-mark">道</p>
+      <div><p class="eyebrow">{eyebrow}</p><h2>{heading}</h2><p>{editionNote}</p></div>
+    </header>
+    <div class="chapter-list">
+      {chapters.map((chapter) => (
+        <section class="print-chapter" id={`print-chapter-${chapter.number}`}>
+          <header>
+            <span>{String(chapter.number).padStart(2, '0')}</span>
+            <div>
+              <p>{isChinese ? `第 ${chapter.number} 章` : `Tao Te Ching · Chapter ${chapter.number}`}</p>
+              {chapter.title && <h3>{chapter.title}</h3>}
+            </div>
+          </header>
+          <p class="chapter-body primary-text">{chapter.body}</p>
+          {chapter.alternateBody && <p class="chapter-body alternate-text">{chapter.alternateBody}</p>}
+        </section>
+      ))}
+    </div>
+    <footer class="book-footer">ReadTao.com · {editionNote}</footer>
+  </article>
+</div>
+
+<script>
+  const printPage = document.querySelector<HTMLElement>('[data-print-page]');
+  const layoutSelect = document.querySelector<HTMLSelectElement>('[data-layout-select]');
+  const versionSelect = document.querySelector<HTMLSelectElement>('[data-version-select]');
+  const chapterSelect = document.querySelector<HTMLSelectElement>('[data-chapter-select]');
+  const printButton = document.querySelector<HTMLButtonElement>('[data-print-button]');
+  const printStatus = document.querySelector<HTMLElement>('[data-print-status]');
+
+  layoutSelect?.addEventListener('change', () => {
+    if (printPage) printPage.dataset.printLayout = layoutSelect.value;
+  });
+  versionSelect?.addEventListener('change', () => {
+    if (printPage) printPage.dataset.textVersion = versionSelect.value;
+  });
+  chapterSelect?.addEventListener('change', () => {
+    document.getElementById(chapterSelect.value)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  printButton?.addEventListener('click', () => {
+    if (printStatus) printStatus.textContent = document.documentElement.lang.startsWith('zh') ? '正在打开系统打印窗口…' : 'Opening the system print dialog…';
+    window.print();
+  });
+  window.addEventListener('afterprint', () => {
+    if (printStatus) printStatus.textContent = document.documentElement.lang.startsWith('zh') ? '打印窗口已关闭，可继续调整排版。' : 'Print dialog closed. You can keep adjusting the layout.';
+  });
+</script>
+
+<style>
+  .print-container{width:min(1120px,calc(100% - 2rem));margin-inline:auto}.print-hero{padding:1.5rem 0 clamp(3rem,7vw,6rem);background:linear-gradient(145deg,var(--paper) 0%,#eee4d2 100%);border-bottom:1px solid var(--line)}.hero-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,.65fr);gap:clamp(2rem,7vw,7rem);align-items:end}.hero-grid h1{max-width:780px;margin:.14em 0 .22em;font-size:clamp(2.8rem,7vw,5.8rem);line-height:.98}.hero-grid .lead{max-width:720px;color:var(--muted);font-size:1.12rem}.print-summary{display:grid;justify-items:start;padding:1.5rem;border-left:4px solid var(--red);background:rgba(255,253,250,.75)}.print-summary strong{font:600 clamp(4rem,8vw,6.5rem)/.9 var(--serif);color:var(--red)}.print-summary span{margin-top:.5rem;font:700 1rem/1.2 var(--sans)}.print-summary small{margin-top:1.3rem;color:var(--muted);font:.7rem/1.4 var(--sans)}.print-toolbar{position:sticky;top:0;z-index:8;border-bottom:1px solid var(--line);background:rgba(255,253,250,.96);box-shadow:0 9px 24px rgba(48,38,23,.06);backdrop-filter:blur(12px)}.toolbar-inner{display:flex;flex-wrap:wrap;align-items:end;gap:.8rem;padding:.8rem 0}.toolbar-inner label{display:grid;gap:.3rem}.toolbar-inner label span{color:var(--muted);font:700 .62rem/1 var(--sans);text-transform:uppercase;letter-spacing:.08em}.toolbar-inner select{min-height:40px;padding:.45rem 2.2rem .45rem .65rem;border:1px solid var(--line);background:var(--white);color:var(--ink);font:650 .75rem/1.2 var(--sans)}.print-button{min-height:40px;padding:.55rem 1rem;border:1px solid var(--ink);background:var(--ink);color:white;font:750 .76rem/1 var(--sans);cursor:pointer}.print-button:hover{background:var(--red);border-color:var(--red)}.toolbar-note{flex:1 1 100%;margin:0;color:var(--muted);font:.66rem/1.3 var(--sans)}.print-book{padding:clamp(3rem,7vw,6.5rem) 0}.book-heading{display:grid;grid-template-columns:auto 1fr;gap:1.2rem;align-items:start;margin-bottom:3rem;padding-bottom:1.8rem;border-bottom:2px solid var(--ink)}.book-heading h2{margin:.15rem 0 .25rem;font-size:clamp(2rem,4vw,3.5rem)}.book-heading p:last-child{margin:0;color:var(--muted);font:.8rem/1.5 var(--sans)}.book-mark{display:grid;place-items:center;width:50px;height:50px;margin:0;background:var(--red);color:#fff;font:400 1.5rem/1 var(--serif)}.chapter-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}.print-chapter{scroll-margin-top:7rem;padding:1.25rem;border:1px solid var(--line);background:var(--paper)}.print-chapter>header{display:flex;align-items:start;gap:.8rem;margin-bottom:.8rem;padding-bottom:.7rem;border-bottom:1px solid var(--line)}.print-chapter>header>span{color:var(--red);font:800 .72rem/1 var(--sans)}.print-chapter header p{margin:0;color:var(--muted);font:700 .64rem/1.2 var(--sans);text-transform:uppercase;letter-spacing:.08em}.print-chapter h3{margin:.22rem 0 0;font-size:1.18rem}.chapter-body{margin:0;font-family:var(--serif);font-size:1.08rem;line-height:1.9}.alternate-text{display:none}.print-page[data-text-version="alternate"] .primary-text{display:none}.print-page[data-text-version="alternate"] .alternate-text{display:block}.book-footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font:.66rem/1.5 var(--sans)}
+  @media(max-width:720px){.hero-grid{grid-template-columns:1fr}.print-summary{grid-template-columns:auto 1fr;column-gap:1rem;align-items:center}.print-summary span{margin:0}.print-summary small{grid-column:1/-1;margin-top:.8rem}.chapter-list{grid-template-columns:1fr}.toolbar-inner label{flex:1 1 140px}.toolbar-inner select{width:100%}.print-button{flex:1 1 100%}}
+  @page{size:A4;margin:14mm 14mm 16mm}
+  @media print{
+    :global(.site-header),:global(.page-actions),:global(.support-section),:global(body>footer),.no-print{display:none!important}
+    :global(html),:global(body){background:#fff!important;color:#111!important}
+    :global(main){display:block!important}
+    .print-container{width:auto;max-width:none;margin:0}.print-book{padding:0}.book-heading{margin:0 0 8mm;padding:0 0 5mm;border-bottom:1.2pt solid #111}.book-heading h2{font-size:25pt}.book-heading p:last-child{font-size:8.5pt}.book-mark{width:12mm;height:12mm;background:#a9382d!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.chapter-list{display:block;column-count:2;column-gap:10mm}.print-chapter{break-inside:avoid;margin:0 0 6mm;padding:0 0 4mm;border:0;border-bottom:.45pt solid #aaa;background:#fff}.print-chapter>header{margin-bottom:2.5mm;padding-bottom:2mm}.print-chapter h3{font-size:12pt}.chapter-body{font-size:10.5pt;line-height:1.65}.book-footer{margin-top:8mm;font-size:7.5pt}.print-page[data-print-layout="standard"] .chapter-list{column-count:1}.print-page[data-print-layout="standard"] .print-chapter{margin-bottom:8mm}.print-page[data-print-layout="standard"] .chapter-body{font-size:12pt;line-height:1.75}.print-page[data-print-layout="chapter"] .chapter-list{column-count:1}.print-page[data-print-layout="chapter"] .print-chapter{break-before:page;min-height:225mm;padding-top:8mm;border:0}.print-page[data-print-layout="chapter"] .print-chapter:first-child{break-before:auto}.print-page[data-print-layout="chapter"] .chapter-body{font-size:15pt;line-height:2}.print-page[data-print-layout="chapter"] .print-chapter h3{font-size:18pt}
+  }
+</style>

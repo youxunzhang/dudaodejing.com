@@ -1,0 +1,54 @@
+<section class="pdf-offer" aria-labelledby="pdf-offer-title">
+  <div class="container pdf-card">
+    <div class="pdf-badge" aria-hidden="true"><span>随身阅读</span><strong>800<span>多页</span></strong><span>PDF 阅读资料</span></div>
+    <div class="pdf-copy">
+      <p class="eyebrow">把读到的，带回去慢慢看</p>
+      <h2 id="pdf-offer-title">800多页 PDF，<br />留一份在手边。</h2>
+      <p>想把资料存下来，离线读、反复看？关注公众号，领取这份 PDF 阅读资料。</p>
+      <button class="button primary" type="button" data-pdf-open aria-haspopup="dialog" aria-controls="pdf-follow-dialog">关注公众号，领取 PDF <span aria-hidden="true">↗</span></button>
+      <p class="pdf-hint">点击查看公众号二维码与领取方式</p>
+    </div>
+  </div>
+</section>
+
+<dialog id="pdf-follow-dialog" aria-labelledby="pdf-dialog-title" aria-describedby="pdf-dialog-description">
+  <div class="pdf-dialog-content">
+    <form method="dialog" class="pdf-close-form"><button class="pdf-close" aria-label="关闭领取窗口" autofocus>×</button></form>
+    <p class="eyebrow">把这份资料带走</p>
+    <h2 id="pdf-dialog-title">关注公众号<br />领取800多页 PDF</h2>
+    <p id="pdf-dialog-description">用微信扫描下方二维码关注公众号。关注后，请在公众号内咨询 PDF 领取方式。</p>
+    <figure><img src="/images/wechat-public-account.jpg" width="258" height="258" alt="领取800多页PDF阅读资料的微信公众号二维码" /><figcaption>微信扫一扫，关注公众号</figcaption></figure>
+    <p class="pdf-mobile-help">正在用手机浏览？长按保存二维码，再用微信「扫一扫」从相册识别。</p>
+  </div>
+</dialog>
+<noscript><div class="container pdf-no-script"><details><summary>查看公众号二维码，领取 PDF</summary><p>用微信扫码关注后，在公众号内咨询 PDF 领取方式。</p><img src="/images/wechat-public-account.jpg" width="258" height="258" alt="微信公众号二维码" loading="lazy" /></details></div></noscript>
+
+<script>
+  const pdfDialog = document.querySelector<HTMLDialogElement>('#pdf-follow-dialog');
+  const pdfOpen = document.querySelector<HTMLButtonElement>('[data-pdf-open]');
+  if (pdfDialog && pdfOpen) {
+    let scrollOverflow = '';
+    pdfOpen.addEventListener('click', () => {
+      if (pdfDialog.open) return;
+      scrollOverflow = document.body.style.overflow;
+      pdfDialog.showModal();
+      document.body.style.overflow = 'hidden';
+    });
+    pdfDialog.addEventListener('close', () => {
+      document.body.style.overflow = scrollOverflow;
+      pdfOpen.focus({ preventScroll: true });
+    });
+    pdfDialog.addEventListener('click', (event) => {
+      const bounds = pdfDialog.getBoundingClientRect();
+      if (event.target === pdfDialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) pdfDialog.close();
+    });
+  }
+</script>
+
+<style>
+  .pdf-offer{padding:1rem 0 clamp(2.5rem,5vw,4rem)}.pdf-card{display:grid;grid-template-columns:190px minmax(0,1fr);gap:clamp(1.5rem,5vw,4rem);align-items:center;padding:clamp(1.5rem,4vw,3rem);border:1px solid var(--line);background:var(--paper-deep)}
+  .pdf-badge{display:flex;flex-direction:column;justify-content:space-between;gap:2rem;align-self:stretch;min-height:245px;padding:1.5rem 1rem;border-left:5px solid #203a2b;background:var(--green);color:var(--paper);text-align:center;font:.75rem/1.5 var(--sans);letter-spacing:.08em}.pdf-badge strong{font:500 3.4rem/1 var(--serif);letter-spacing:-.04em}.pdf-badge strong span{display:block;margin-top:.6rem;font:500 .85rem/1.5 var(--sans);letter-spacing:.15em}
+  .pdf-copy h2{margin:.35rem 0 1rem;font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.3}.pdf-copy>p:not(.eyebrow,.pdf-hint){max-width:650px;color:var(--muted)}.pdf-copy .button{gap:1.25rem}.pdf-hint{margin:.65rem 0 0;color:var(--muted);font:.75rem/1.6 var(--sans)}
+  dialog{width:min(460px,calc(100% - 2rem));max-height:calc(100dvh - 2rem);padding:0;border:1px solid var(--line);background:var(--paper);color:var(--ink);overflow:auto;box-shadow:0 24px 80px #0005}dialog::backdrop{background:rgba(20,29,23,.7)}.pdf-dialog-content{position:relative;padding:2.5rem 1.5rem 1.5rem;text-align:center}.pdf-close-form{position:absolute;right:.35rem;top:.35rem;margin:0}.pdf-close{width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--ink);font:400 1.8rem/1 var(--sans);cursor:pointer}.pdf-dialog-content h2{margin:.5rem 0 1rem;font-size:1.8rem;line-height:1.4}#pdf-dialog-description{max-width:330px;margin:0 auto 1rem;color:var(--muted);font:.9rem/1.8 var(--sans)}figure{margin:0}figure img{display:block;width:min(258px,100%);height:auto;margin:auto;background:white}figcaption{margin:.65rem 0 1rem;font:650 .8rem/1.5 var(--sans)}.pdf-mobile-help{margin:0;color:var(--muted);font:.75rem/1.8 var(--sans)}.pdf-no-script{padding-bottom:2rem}.pdf-no-script img{max-width:100%;height:auto}
+  @media(max-width:620px){.pdf-card{grid-template-columns:1fr;gap:1.3rem}.pdf-badge{min-height:0;flex-direction:row;align-items:center;gap:.75rem;padding:1rem;letter-spacing:0}.pdf-badge strong{font-size:2rem;white-space:nowrap}.pdf-badge strong span{display:inline;margin-left:.25rem;font-size:.7rem;letter-spacing:0}.pdf-copy .button{width:100%}}
+</style>

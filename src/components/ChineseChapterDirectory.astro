@@ -1,0 +1,20 @@
+---
+import { readingChapters } from '../data/tao-reading';
+interface Props { current?: number; compact?: boolean; }
+const { current, compact = false } = Astro.props;
+---
+<nav class:list={['reading-directory', { compact }]} aria-label="道德经原文译文八十一章目录">
+  {readingChapters.map((chapter) => (
+    <a href={chapter.href} aria-current={current === chapter.number ? 'page' : undefined}>
+      <span>第{chapter.number}章</span>{!compact && <strong>{chapter.title}</strong>}
+    </a>
+  ))}
+</nav>
+<style>
+  .reading-directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+  a{display:flex;align-items:baseline;gap:.8rem;min-width:0;min-height:62px;padding:1rem;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-decoration:none;background:rgba(255,253,250,.45)}
+  span{flex-shrink:0;color:var(--red);font:650 .76rem/1.4 var(--sans)}strong{font-size:1rem;font-weight:500;line-height:1.5;overflow-wrap:anywhere}a:hover,a[aria-current="page"]{background:var(--paper-deep)}a[aria-current="page"]{box-shadow:inset 0 -3px var(--red)}
+  .compact{grid-template-columns:repeat(9,minmax(0,1fr))}.compact a{min-height:40px;padding:.5rem .2rem;justify-content:center}
+  @media(max-width:800px){.reading-directory{grid-template-columns:repeat(2,minmax(0,1fr))}.compact{grid-template-columns:repeat(6,minmax(0,1fr))}}
+  @media(max-width:480px){.reading-directory:not(.compact){grid-template-columns:1fr}.compact{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>

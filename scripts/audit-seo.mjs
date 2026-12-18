@@ -1,0 +1,187 @@
+import { readdir, readFile, stat } from 'node:fs/promises';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parse } from 'parse5';
+
+const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
+const siteOrigin = 'https://readtao.com';
+const errors = [];
+const pageData = new Map();
+const nodes = (node, predicate) => [...(predicate(node) ? [node] : []), ...(node.childNodes || []).flatMap((child) => nodes(child, predicate))];
+const attr = (node, name) => node.attrs?.find((item) => item.name === name)?.value;
+
+async function walk(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...await walk(path));
+    else files.push(path);
+  }
+  return files;
+}
+
+function pagePath(file) {
+  const path = relative(distDir, file).split(sep).join('/');
+  if (path === 'index.html') return '/';
+  if (path.endsWith('/index.html')) return `/${path.slice(0, -'index.html'.length)}`;
+  return `/${path}`;
+}
+
+function firstMatch(html, pattern) {
+  return html.match(pattern)?.[1]?.trim() || '';
+}
+
+function internalTarget(href) {
+  if (!href.startsWith('/') || href.startsWith('//')) return null;
+  const url = new URL(href, siteOrigin);
+  return decodeURIComponent(url.pathname);
+}
+
+async function targetExists(pathname) {
+  if (pathname === '/') return true;
+  const relativePath = pathname.replace(/^\//, '');
+  const candidates = pathname.endsWith('/')
+    ? [join(distDir, relativePath, 'index.html')]
+    : [join(distDir, relativePath), join(distDir, relativePath, 'index.html')];
+  for (const candidate of candidates) {
+    try {
+      if ((await stat(candidate)).isFile()) return true;
+    } catch {}
+  }
+  return false;
+}
+
+const allFiles = await walk(distDir);
+const htmlFiles = allFiles.filter((file) => file.endsWith('.html'));
+const indexableFiles = htmlFiles.filter((file) => !file.endsWith(`${sep}404.html`));
+const titles = new Map();
+const descriptions = new Map();
+const canonicals = new Map();
+
+for (const file of htmlFiles) {
+  const html = await readFile(file, 'utf8');
+  const route = pagePath(file);
+  const title = firstMatch(html, /<title>(.*?)<\/title>/is);
+  const description = firstMatch(html, /<meta\s+name="description"\s+content="([^"]*)"/i);
+  const canonical = firstMatch(html, /<link\s+rel="canonical"\s+href="([^"]*)"/i);
+  const lang = firstMatch(html, /<html\s+lang="([^"]+)"/i);
+  const h1Count = (html.match(/<h1(?:\s|>)/gi) || []).length;
+  const doc = parse(html);
+  const allIds = nodes(doc, (node) => attr(node, 'id')).map((node) => attr(node, 'id'));
+  if (allIds.length !== new Set(allIds).size) errors.push(`${route}: duplicate element IDs`);
+  pageData.set(route, {
+    lang,
+    canonical,
+    ids: new Set(allIds),
+    links: nodes(doc, (node) => node.tagName === 'a' && attr(node, 'hidden') === undefined).map((node) => attr(node, 'href')).filter(Boolean),
+    alternates: nodes(doc, (node) => node.tagName === 'link' && attr(node, 'rel') === 'alternate' && attr(node, 'hreflang')).map((node) => ({ lang: attr(node, 'hreflang'), href: attr(node, 'href') })),
+  });
+  const ogImages = nodes(doc, (node) => node.tagName === 'meta' && attr(node, 'property') === 'og:image');
+  if (ogImages.length !== 1) errors.push(`${route}: expected one Open Graph image`);
+  for (const node of ogImages) {
+    const image = new URL(attr(node, 'content'), siteOrigin);
+    if (image.origin === siteOrigin && !await targetExists(image.pathname)) errors.push(`${route}: missing social image ${image.pathname}`);
+    if (image.pathname.endsWith('.svg')) errors.push(`${route}: use a raster social preview image`);
+  }
+  for (const node of nodes(doc, (node) => node.tagName === 'img')) {
+    if (attr(node, 'alt') === undefined) errors.push(`${route}: image missing alt text`);
+    const source = attr(node, 'src');
+    if (source?.startsWith('/') && !await targetExists(new URL(source, siteOrigin).pathname)) errors.push(`${route}: missing image ${source}`);
+  }
+
+  if (!title) errors.push(`${route}: missing title`);
+  if (!description) errors.push(`${route}: missing meta description`);
+  if (!canonical) errors.push(`${route}: missing canonical`);
+  if (!lang) errors.push(`${route}: missing html lang`);
+  if (h1Count !== 1) errors.push(`${route}: expected 1 h1, found ${h1Count}`);
+
+  if (file.endsWith(`${sep}404.html`)) {
+    if (!/<meta\s+name="robots"\s+content="noindex, follow"/i.test(html)) errors.push('/404.html: missing noindex');
+  } else {
+    const expectedCanonical = `${siteOrigin}${route}`;
+    if (canonical !== expectedCanonical) errors.push(`${route}: canonical is ${canonical}, expected ${expectedCanonical}`);
+    if (title) {
+      if (titles.has(title)) errors.push(`${route}: duplicate title also used by ${titles.get(title)}`);
+      else titles.set(title, route);
+    }
+    if (description) {
+      if (descriptions.has(description)) errors.push(`${route}: duplicate description also used by ${descriptions.get(description)}`);
+      else descriptions.set(description, route);
+    }
+    if (canonical) {
+      if (canonicals.has(canonical)) errors.push(`${route}: duplicate canonical also used by ${canonicals.get(canonical)}`);
+      else canonicals.set(canonical, route);
+    }
+  }
+
+  const hrefs = [...html.matchAll(/<a\b[^>]*\shref="([^"]+)"/gi)].map((match) => match[1]);
+  for (const href of hrefs) {
+    const target = internalTarget(href);
+    if (target && !await targetExists(target)) errors.push(`${route}: broken internal link ${href}`);
+  }
+
+  for (const match of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gis)) {
+    try {
+      JSON.parse(match[1]);
+    } catch {
+      errors.push(`${route}: invalid JSON-LD`);
+    }
+  }
+}
+
+let localizedPageCount = 0;
+for (const [route, page] of pageData) {
+  for (const href of page.links) {
+    if (!href.startsWith('/') && !href.startsWith('#')) continue;
+    const url = new URL(href, `${siteOrigin}${route}`);
+    const destination = pageData.get(url.pathname);
+    if (destination && url.hash && !destination.ids.has(decodeURIComponent(url.hash.slice(1)))) errors.push(`${route}: missing link anchor ${href}`);
+  }
+  if (page.alternates.length) {
+    localizedPageCount += 1;
+    if (!page.alternates.some((alternate) => alternate.href === page.canonical)) errors.push(`${route}: hreflang must include this page`);
+    if (new Set(page.alternates.map((alternate) => alternate.lang)).size !== page.alternates.length) errors.push(`${route}: duplicate hreflang languages`);
+    for (const alternate of page.alternates) {
+      const url = new URL(alternate.href);
+      const destination = pageData.get(url.pathname);
+      if (url.origin !== siteOrigin || !destination) errors.push(`${route}: hreflang target does not exist: ${alternate.href}`);
+      else {
+        if (!destination.alternates.some((item) => item.href === page.canonical)) errors.push(`${route}: hreflang is not reciprocal: ${alternate.href}`);
+        if (alternate.lang !== 'x-default' && alternate.lang.split('-')[0] !== destination.lang.split('-')[0]) errors.push(`${route}: hreflang does not match target language: ${alternate.href}`);
+      }
+    }
+  }
+}
+for (let number = 1; number <= 81; number += 1) {
+  for (const route of [`/zh/daodejing/${number}/`, `/tao-te-ching/chapter-${number}/`]) {
+    if (!pageData.get(route)?.alternates.some((alternate) => alternate.lang.startsWith(route.startsWith('/zh/') ? 'en' : 'zh'))) errors.push(`${route}: missing chapter language counterpart`);
+  }
+}
+
+const reachable = new Set(['/']);
+const pending = ['/'];
+while (pending.length) {
+  for (const href of pageData.get(pending.shift())?.links || []) {
+    if (!href.startsWith('/')) continue;
+    const route = new URL(href, siteOrigin).pathname;
+    if (pageData.has(route) && !reachable.has(route)) { reachable.add(route); pending.push(route); }
+  }
+}
+for (const route of pageData.keys()) {
+  if (route !== '/404.html' && !reachable.has(route)) errors.push(`${route}: orphan page has no crawlable path from homepage`);
+}
+
+const sitemap = await readFile(new URL('../dist/sitemap-0.xml', import.meta.url), 'utf8');
+const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+const expectedUrls = indexableFiles.map((file) => `${siteOrigin}${pagePath(file)}`);
+for (const url of expectedUrls) if (!sitemapUrls.includes(url)) errors.push(`${url}: missing from sitemap`);
+for (const url of sitemapUrls) if (!expectedUrls.includes(url)) errors.push(`${url}: sitemap URL has no indexable HTML page`);
+
+if (errors.length) {
+  console.error(`SEO audit failed with ${errors.length} issue(s):`);
+  for (const error of errors) console.error(`- ${error}`);
+  process.exit(1);
+}
+
+console.log(`SEO audit passed: ${indexableFiles.length} indexable pages, ${sitemapUrls.length} sitemap URLs, ${localizedPageCount} reciprocal hreflang pages; no orphan pages, broken links/anchors, missing images or invalid JSON-LD.`);

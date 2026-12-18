@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://readtao.com/sitemap-index.xml
+Sitemap: https://readtao.com/sitemap-baidu.xml

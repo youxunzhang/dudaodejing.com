@@ -1,0 +1,7 @@
+<button class="button red random-tao" type="button"><slot>Open a Random Chapter</slot></button>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.random-tao').forEach((button) => button.addEventListener('click', () => {
+    const number = Math.floor(Math.random() * 81) + 1;
+    window.location.href = `/tao-te-ching/chapter-${number}/`;
+  }));
+</script>

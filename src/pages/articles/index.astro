@@ -1,0 +1,6 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+const articles=(await getCollection('articles')).sort((a,b)=>b.data.published.valueOf()-a.data.published.valueOf());
+---
+<BaseLayout title="Tao Te Ching Articles & Reading Guides | ReadTao" description="Clear, source-aware guides to reading the Tao Te Ching, Lao Tzu, Taoism, and Taoist ideas in modern life."><header class="reading intro"><p class="eyebrow">Longer readings</p><h1>Articles</h1><p>Guides for reading the text carefully, understanding its recurring ideas, and bringing them into ordinary life without turning them into slogans.</p></header><section class="section"><div class="container grid cards">{articles.map(article=><a class="card" href={`/articles/${article.id}/`}><p class="eyebrow">{article.data.published.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</p><h2>{article.data.title}</h2><p>{article.data.description}</p></a>)}</div></section></BaseLayout><style>.intro{padding:clamp(4rem,8vw,7rem) 0}.card h2{font-size:1.8rem;margin:.6rem 0}</style>

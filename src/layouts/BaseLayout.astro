@@ -1,0 +1,61 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PageActions from '../components/PageActions.astro';
+import SupportSection from '../components/SupportSection.astro';
+import AdSense from '../components/AdSense.astro';
+import { SITE } from '../config';
+import { localeAlternates, counterpartHref } from '../data/seo-locales';
+import '../styles/global.css';
+
+interface AlternateLink { lang: string; href: string; }
+interface Props { title: string; description: string; image?: string; shareCard?: string; shareText?: string; type?: 'website' | 'article'; jsonLd?: object | object[]; lang?: string; alternates?: AlternateLink[]; robots?: string; }
+const { title, description, image = '/og-default.png', shareCard, shareText, type = 'website', jsonLd, lang = 'en', alternates = [], robots } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE.url);
+const imageUrl = new URL(shareCard || image, SITE.url);
+const schemas = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/zh/';
+const isChinese = lang.toLowerCase().startsWith('zh');
+const localizedLinks = alternates.length ? alternates : localeAlternates(Astro.url.pathname);
+const pageSchema = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${canonical.href}#webpage`, name: title, description, url: canonical.href, inLanguage: lang };
+const hasPageSchema = schemas.some((schema) => ['WebPage', 'CollectionPage'].includes((schema as Record<string, unknown>)['@type'] as string));
+const structuredData = hasPageSchema ? schemas : [pageSchema, ...schemas];
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {robots && <meta name="robots" content={robots} />}
+    <link rel="canonical" href={canonical} />
+    {localizedLinks.map((alternate) => <link rel="alternate" hreflang={alternate.lang} href={new URL(alternate.href, SITE.url)} />)}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content={type} /><meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} /><meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} /><meta property="og:image" content={imageUrl} />
+    <meta property="og:locale" content={isChinese ? 'zh_CN' : 'en_US'} />
+    {localizedLinks.some((item) => item.lang === (isChinese ? 'en' : 'zh-CN')) && <meta property="og:locale:alternate" content={isChinese ? 'en_US' : 'zh_CN'} />}
+    <meta property="og:image:alt" content={title} />
+    {shareCard && <meta property="og:image:type" content="image/png" />}
+    {shareCard && <meta property="og:image:width" content="1200" />}
+    {shareCard && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} /><meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={title} />
+    {SITE.googleVerification && <meta name="google-site-verification" content={SITE.googleVerification} />}
+    {structuredData.map((schema) => <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />)}
+    {!isChinese && SITE.gaId && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.gaId}`}></script>}
+    {!isChinese && SITE.gaId && <script is:inline define:vars={{ gaId: SITE.gaId }}>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',gaId);</script>}
+    <AdSense />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{isChinese ? '跳至正文' : 'Skip to content'}</a>
+    <Header lang={lang} languageHref={counterpartHref(Astro.url.pathname, isChinese)} />
+    <PageActions title={title} isHome={isHome} shareCard={shareCard ? imageUrl.href : undefined} shareText={shareText} lang={lang} />
+    <main id="main"><slot /></main>
+    {isChinese && <SupportSection />}
+    <Footer lang={lang} />
+  </body>
+</html>

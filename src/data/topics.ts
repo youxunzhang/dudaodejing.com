@@ -1,0 +1,16 @@
+export interface Topic { slug: string; name: string; description: string; modern: string; }
+export const topics: Topic[] = [
+  { slug:'wu-wei', name:'Wu Wei', description:'Wu wei is action without forcing: responding so closely to a situation that effort does not become strain.', modern:'Practice wu wei by removing needless steps, timing action carefully, and leaving room for a good process to work.' },
+  { slug:'simplicity', name:'Simplicity', description:'Taoist simplicity is not deprivation. It is freedom from the extra wants and displays that obscure what is enough.', modern:'Choose fewer commitments, clearer words, and tools that serve rather than command your attention.' },
+  { slug:'water', name:'Water', description:'Water is a central image in the Tao Te Ching because it nourishes without competing and finds the low places others avoid.', modern:'Stay adaptable. Support what needs support, and let steady persistence do work that force cannot.' },
+  { slug:'leadership', name:'Leadership', description:'Taoist leadership creates conditions in which people can do good work without feeling dominated by the leader.', modern:'Set direction, reduce friction, share credit, and do not confuse visibility with usefulness.' },
+  { slug:'desire', name:'Desire', description:'The Tao Te Ching observes how restless desire narrows perception and makes enough feel scarce.', modern:'Notice desire without automatically obeying it. Ask what remains when display and comparison are removed.' },
+  { slug:'stillness', name:'Stillness', description:'Stillness lets muddy water clear. It is an attentive pause in which the shape of a situation becomes easier to see.', modern:'Before sending, deciding, or correcting, create a small interval in which reaction can settle.' },
+  { slug:'softness', name:'Softness', description:'Softness is living responsiveness, not weakness. Flexible things endure pressures that rigid things cannot.', modern:'Hold principles firmly while allowing methods, language, and timing to adapt.' },
+  { slug:'nature', name:'Nature', description:'Nature in the Tao Te Ching is a teacher of cycles, proportion, change, and action without self-conscious display.', modern:'Work with seasons of energy and recovery instead of demanding the same output at every moment.' },
+  { slug:'letting-go', name:'Letting Go', description:'Letting go means releasing possession of outcomes after doing what the moment genuinely asks.', modern:'Complete the next honest action, then stop rehearsing every possible result.' },
+  { slug:'balance', name:'Balance', description:'Opposites are not sealed apart. Each helps define, limit, and transform the other.', modern:'When one tendency becomes extreme, look for the neglected counterweight.' },
+  { slug:'humility', name:'Humility', description:'Humility stays low enough to receive, learn, and serve. It does not need to announce its value.', modern:'Listen before leading, credit others, and let the quality of work carry more weight than status.' },
+  { slug:'contentment', name:'Contentment', description:'Contentment is knowing what is enough before desire turns abundance into anxiety.', modern:'Name what is already sufficient, and set a stopping point before beginning.' }
+];
+export const topicBySlug = (slug: string) => topics.find((topic) => topic.slug === slug);

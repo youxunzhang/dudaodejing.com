@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ChapterGrid from '../../components/ChapterGrid.astro';
+import RandomButton from '../../components/RandomButton.astro';
+import Search from '../../components/Search.astro';
+import BilingualPreview from '../../components/BilingualPreview.astro';
+import { SITE } from '../../config';
+import { chapters } from '../../data/chapters';
+const faq=[['How many chapters are in the Tao Te Ching?','The conventional received text has 81 short chapters.'],['Is there one definitive translation?','No. Classical Chinese is compact and ambiguous, and translators make different choices. ReadTao labels its English as a plain interpretation.'],['Where should I start?','Chapter 1 is a natural beginning, but the chapters can also be read individually.'],['Can I read the Tao Te Ching in Chinese and English?','Yes. Every English chapter page includes the traditional Chinese text beside a plain-English interpretation. The Chinese reading pages also offer pinyin, notes and comparisons of received editions and the Mawangdui silk manuscripts.'],['How are the 81 chapters organized?','The conventional division places Chapters 1–37 in the Tao section and Chapters 38–81 in the Te section. The chapter directory below links to each chapter; you can read in order or return to a particular theme.']];
+const jsonLd=[
+  {'@context':'https://schema.org','@type':'CollectionPage',name:'Read the Tao Te Ching Online',description:'The complete Tao Te Ching in 81 chapters, with original Chinese and clear English interpretations.',url:`${SITE.url}/tao-te-ching/`,inLanguage:['en','zh-Hant'],about:{'@type':'Book',name:'Tao Te Ching',alternateName:'Daodejing'},mainEntity:{'@type':'ItemList',numberOfItems:81,itemListElement:chapters.map(c=>({'@type':'ListItem',position:c.number,name:`Chapter ${c.number}: ${c.title}`,url:`${SITE.url}/tao-te-ching/${c.slug}/`}))}},
+  {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:`${SITE.url}/`},{'@type':'ListItem',position:2,name:'Tao Te Ching',item:`${SITE.url}/tao-te-ching/`}]},
+  {'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}
+];
+---
+<BaseLayout title="Read Tao Te Ching Online: All 81 Chapters | ReadTao" description="Read the complete Tao Te Ching online for free: all 81 chapters in original Chinese, with clear English interpretations, meanings, and reflections." jsonLd={jsonLd}>
+  <header class="hub"><div class="reading"><p class="eyebrow">The complete reading room</p><h1>Read the Tao Te Ching Online</h1><p class="lead">Explore all 81 chapters of the <em>Tao Te Ching</em> (also called the <em>Daodejing</em>) for free. Each chapter includes the received Chinese text, an original plain-English interpretation, its central meaning, and a reflection for modern life.</p><div class="button-row"><a class="button primary" href="/tao-te-ching/chapter-1/">Read Chapter 1</a><a class="button" href="#chinese-english">Chinese &amp; English</a><a class="button" href="#all-chapters">All 81 chapters</a><RandomButton /></div></div></header>
+  <nav class="reading-paths" aria-label="Popular ways to read the Tao Te Ching">
+    <a href="/tao-te-ching/chapter-1/"><span>Begin at the beginning</span><strong>Tao Te Ching Chapter 1</strong></a>
+    <a href="/tao-te-ching/chapter-7/"><span>A chapter readers are finding</span><strong>Tao Te Ching Chapter 7</strong></a>
+    <a href="/tao-te-ching/chapter-17/"><span>Read about leadership</span><strong>Tao Te Ching Chapter 17</strong></a>
+    <a href="/daily-tao/"><span>One chapter at a time</span><strong>Daily Tao Te Ching reading</strong></a>
+    <a href="/daodejing/"><span>Original Chinese audio</span><strong>Listen to the complete text</strong></a>
+  </nav>
+  <BilingualPreview />
+  <section class="section"><div class="container"><h2>Search Chapters</h2><Search /></div></section>
+  <section class="section"><div class="container"><p class="eyebrow">Chapter directory</p><h2 id="all-chapters">All 81 Chapters</h2><p>Every chapter includes Chinese and English. Start with <a href="/tao-te-ching/chapter-1/">Chapter 1</a>, or choose any chapter below.</p><ChapterGrid labeled /></div></section>
+  <section class="section"><div class="reading prose"><h2>Read by the question you are carrying</h2><p>You can begin with a theme, then compare the chapters it brings together.</p><ul><li><a href="/topics/desire/">Desire and knowing enough</a>: read Chapters 12, 19, 44 and 46 on attention, simplicity and contentment.</li><li><a href="/tao-te-ching/chapter-17/">Leadership and trust</a>: Chapter 17 asks what changes when people can recognize the work as their own.</li><li><a href="/topics/water/">Water and adaptability</a>: follow the image of water through different situations in the text.</li></ul><p>For a slower routine, <a href="/daily-tao/">read today’s chapter with a reflection question</a>. To work with the Chinese, <a href="/zh/daodejing/">browse all 81 chapters with pinyin, notes and edition comparisons</a>.</p></div></section>
+  <section class="section"><div class="reading prose"><h2>What is the Tao Te Ching?</h2><p>The text known as the <em>Daodejing</em> or <em>Tao Te Ching</em> took shape in ancient China. Its authorship and exact date remain debated. Tradition associates it with Lao Tzu, or Laozi, but the work may reflect multiple voices and periods of transmission.</p><h2>How to read it</h2><p>Read a single chapter more than once. Notice the image before deciding what it means. Compare translations, because no English version can preserve every possible reading of the classical Chinese. Let apparent contradictions remain open for a while.</p><h2>About this English version</h2><p>ReadTao’s “Plain English” is an original interpretive layer written for accessibility. It is not presented as a word-for-word scholarly translation. The traditional Chinese source text is included so readers can compare and continue their own study.</p><h2>Frequently Asked Questions</h2>{faq.map(([q,a])=><div><h3>{q}</h3><p>{a}</p></div>)}</div></section>
+</BaseLayout>
+<style>
+  .hub{padding:clamp(4rem,9vw,8rem) 0 3rem}.lead{font-size:1.2rem;color:var(--muted)}
+  .reading-paths{width:min(1180px,calc(100% - 2rem));margin:0 auto clamp(2rem,5vw,4rem);display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+  .reading-paths a{min-height:120px;padding:1.2rem;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-decoration:none;background:rgba(255,255,255,.18)}
+  .reading-paths span{display:block;margin-bottom:.65rem;color:var(--muted);font:600 .68rem/1.35 var(--sans);letter-spacing:.04em}.reading-paths strong{font:650 .92rem/1.45 var(--sans)}
+  @media(max-width:780px){.reading-paths{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:430px){.reading-paths{grid-template-columns:1fr}.reading-paths a{min-height:0}}
+</style>

@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RandomButton from '../components/RandomButton.astro';
+import ChapterGrid from '../components/ChapterGrid.astro';
+---
+<BaseLayout title="Random Tao: Open a Random Tao Te Ching Chapter | ReadTao" description="Open one of the 81 chapters of the Tao Te Ching at random, or choose a chapter yourself.">
+  <header class="reading random"><p class="eyebrow">A change of view</p><h1>Random Tao</h1><p class="lead">Open one of the 81 chapters of the Tao Te Ching at random. A chance reading will not make a decision for you, but it may loosen the way you are holding the question.</p><RandomButton /></header>
+  <section class="section"><div class="container"><h2>Or choose a chapter</h2><ChapterGrid /></div></section>
+</BaseLayout>
+<style>.random{padding:clamp(5rem,10vw,9rem) 0;text-align:center}.lead{font-size:1.25rem}</style>

@@ -1,0 +1,5 @@
+export interface TaoBook { title: string; author: string; description: string; note: string; sourceUrl?:string; buyUrl?: string; }
+export const books: TaoBook[] = [
+  { title:'The Tao Teh King, or the Tao and its Characteristics', author:'Laozi, translated by James Legge', description:'A historical English translation for comparing how another reader renders the Tao Te Ching. Project Gutenberg provides an online reading copy and download formats.', note:'Useful for word-choice comparisons. Expect older English phrasing; compare difficult passages with the Chinese and notes.', sourceUrl:'https://www.gutenberg.org/ebooks/216' },
+  { title:'The Texts of Taoism, Part I', author:'Translated by James Legge', description:'A historical collection containing the Tao Teh King and writings of Kwang-tze, presented with introductory material and commentary.', note:'This collection overlaps with the standalone Legge translation above. Choose it for the surrounding material, rather than as an independent second translation.', sourceUrl:'https://sacred-texts.com/tao/sbe39/index.htm' }
+];

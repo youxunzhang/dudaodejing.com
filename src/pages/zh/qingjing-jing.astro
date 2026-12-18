@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import scripture from '../../data/qingjing-jing.json';
+import { SITE } from '../../config';
+const title = '清静经全文阅读与朗读｜太上老君说常清静经 · 读道';
+const description = '阅读《太上老君说常清静经》简体原文及所据录文附录，播放普通话合成语音朗读，支持暂停、拖动进度、调速与循环播放，附文本来源与版本说明。';
+const jsonLd = [{ '@context':'https://schema.org', '@type':'WebPage', name:title, description, url:`${SITE.url}/zh/qingjing-jing/`, inLanguage:'zh-CN' }, { '@context':'https://schema.org', '@type':'AudioObject', name:'清静经全文普通话合成语音朗读（含附录）', contentUrl:`${SITE.url}/audio/qingjing-jing-xiaoxiao.mp3`, encodingFormat:'audio/mpeg', duration:'PT3M34S', inLanguage:'zh-CN', isAccessibleForFree:true }, {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'中文首页',item:`${SITE.url}/zh/`},{'@type':'ListItem',position:2,name:'经典文库',item:`${SITE.url}/zh/classics/`},{'@type':'ListItem',position:3,name:'清静经',item:`${SITE.url}/zh/qingjing-jing/`}]}];
+---
+<BaseLayout title={title} description={description} lang="zh-CN" jsonLd={jsonLd}>
+  <div class="container"><nav class="breadcrumbs" aria-label="面包屑"><a href="/zh/">中文首页</a> · <a href="/zh/classics/">经典文库</a> · 清静经</nav></div>
+  <header class="scripture-hero container"><p class="eyebrow">道教经典 · 阅读与听读</p><h1>清静经</h1><p class="full-name">太上老君说常清静经</p><p class="intro">常应常静，常清静矣。<br />留一段安静的时间，读原文，也听经文。</p><div class="button-row"><a class="button primary" href="#listen">播放听经 ↓</a><a class="button" href="#text">阅读原文 ↓</a><a class="button" href="/zh/classics/">浏览更多经典</a></div></header>
+  <div class="container scripture-layout">
+    <aside class="text-directory"><p class="eyebrow">本页目录</p><nav aria-label="清静经段落">{scripture.sections.map((s)=><a href={`#${s.id}`}>{s.title}</a>)}<a href="#sources">版本与来源</a></nav></aside>
+    <div class="scripture-content">
+      <section class="listening" id="listen" aria-labelledby="listen-title"><p class="eyebrow">听清静经</p><h2 id="listen-title">让经文慢慢读给你听。</h2><p>普通话合成语音 · 连续朗读经文与三段附录。点击播放后开始，可随时暂停或拖动进度。</p>
+        <audio id="qingjing-audio" controls preload="metadata" aria-label="清静经全文及附录朗读"><source src="/audio/qingjing-jing-xiaoxiao.mp3" type="audio/mpeg" />你的浏览器不支持音频播放，请使用下方音频链接。</audio>
+        <div class="audio-tools"><label>播放速度 <select id="qingjing-speed"><option value="0.75">0.75 倍</option><option value="1" selected>1 倍</option><option value="1.25">1.25 倍</option><option value="1.5">1.5 倍</option></select></label><label><input id="qingjing-loop" type="checkbox" /> 循环播放</label><a href="/audio/qingjing-jing-xiaoxiao.mp3" download>下载音频</a></div><p class="audio-status" role="status" aria-live="polite" id="audio-status"></p>
+      </section>
+      <article id="text" aria-label="清静经全文"><div class="text-heading"><p class="eyebrow">简体阅读本</p><h2>原文</h2><p>下列小标题为本站阅读分段。前三段为经文，后三段为所据录文附录；音频依此顺序连续朗读。</p></div>{scripture.sections.map((s)=><section class="scripture-part" aria-labelledby={`${s.id}-title`} id={s.id}><h3 id={`${s.id}-title`}>{s.title}</h3><p>{s.text}</p></section>)}</article>
+      <aside class="sources" id="sources"><h2>版本与来源</h2><p>据<a href={scripture.source} target="_blank" rel="noopener noreferrer">维基文库《太上老君说常清静经》横排录文</a>整理，古代经文为公有领域文本。保留所据录文的句序与用字，采用简体显示，标点及分段属现代整理。</p><p>流传版本有用字、断句差异，如“动者静之基”一句，此处依所据录文保留。经文与附录分开呈现，未将传统题署作为现代作者考证结论。本文尚未经逐字学术审校。</p><p>音频由本站依本页文字生成，为普通话合成语音，不是真人诵读或道教科仪唱诵；古文多音字可结合原文与注本辨读。</p><a href="/zh/classics/">回到经典文库 →</a></aside>
+    </div>
+  </div>
+</BaseLayout>
+<script>
+  const audio = document.querySelector<HTMLAudioElement>('#qingjing-audio');
+  const speed = document.querySelector<HTMLSelectElement>('#qingjing-speed');
+  const loop = document.querySelector<HTMLInputElement>('#qingjing-loop');
+  const status = document.querySelector<HTMLElement>('#audio-status');
+  speed?.addEventListener('change',()=>{if(audio) audio.playbackRate=Number(speed.value);});
+  loop?.addEventListener('change',()=>{if(audio) audio.loop=loop.checked;});
+  audio?.addEventListener('error',()=>{if(status)status.textContent='音频暂时无法加载，请稍后重试或打开下载音频链接。';});
+  audio?.addEventListener('playing',()=>{if(status)status.textContent='正在朗读《清静经》';});
+  audio?.addEventListener('pause',()=>{if(status)status.textContent='已暂停';});
+  audio?.addEventListener('ended',()=>{if(status)status.textContent='本次朗读已结束';});
+</script>
+<style>
+  [id]{scroll-margin-top:1.5rem}.scripture-hero{padding-bottom:3rem}.scripture-hero h1{color:var(--red)}.full-name{font-size:1.3rem}.intro{color:var(--muted);max-width:38rem;font-size:1.1rem}.scripture-layout{display:grid;grid-template-columns:210px minmax(0,760px);gap:clamp(2rem,5vw,5rem);padding-bottom:5rem;align-items:start}.text-directory{position:sticky;top:2rem}.text-directory nav{display:grid;border-left:1px solid var(--line);padding-left:1rem;gap:.8rem}.text-directory a{font:600 .8rem/1.7 var(--sans);text-decoration:none}.scripture-content{min-width:0}.listening{padding:1.7rem;background:var(--green);color:var(--paper);margin-bottom:3rem}.listening .eyebrow{color:#eeb5a8}.listening h2{font-size:1.7rem;margin:.5rem 0 1rem}.listening>p:not(.eyebrow){font-size:.9rem;color:#e0e3da}audio{width:100%;display:block;margin-block:1.2rem}.audio-tools{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;font:.85rem/1.7 var(--sans)}select{padding:.4rem;background:var(--paper);color:var(--ink);font:inherit}.audio-tools input{accent-color:var(--red)}.audio-tools label{display:flex;gap:.5rem;align-items:center;min-height:44px}.listening .audio-status{margin:.8rem 0 0;font:.8rem/1.6 var(--sans)}.text-heading h2{margin:.3rem 0}.text-heading>p:last-child{color:var(--muted);font-size:.9rem}.scripture-part{border-top:1px solid var(--line);padding:1.5rem 0}.scripture-part h3{color:var(--red);font:600 .85rem/1.6 var(--sans);margin:0 0 1rem}.scripture-part>p{font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-size:clamp(1.2rem,2.5vw,1.5rem);line-height:2.2;margin:0;overflow-wrap:anywhere}.sources{padding:1.5rem;background:var(--paper-deep);font-size:.9rem}.sources h2{font-size:1.3rem;margin:0 0 1rem}.sources p{color:var(--muted)}
+  @media(max-width:800px){.scripture-layout{grid-template-columns:1fr}.text-directory{position:static}.text-directory nav{display:flex;flex-wrap:wrap;gap:.6rem 1rem;border:0;padding:0}.listening{padding:1.2rem}.scripture-hero{padding-bottom:2rem}}
+</style>

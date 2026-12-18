@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { chapters } from '../data/chapters';
+const selected=[1,8,11,22,33,40,43,44,48,66,67,76,78,81].map(n=>chapters[n-1]);
+---
+<BaseLayout title="Tao Quotes: Carefully Labeled Tao Te Ching Reflections | ReadTao" description="Read short Tao Te Ching ideas with clear chapter attribution, plus original ReadTao reflections that are never misattributed to Lao Tzu.">
+  <header class="reading intro"><p class="eyebrow">Source-aware words</p><h1>Tao Quotes</h1><p class="lead">Many sayings online are attributed to Lao Tzu without a reliable source. This page uses short ReadTao interpretations and labels them clearly. They are not presented as verbatim sayings by Lao Tzu.</p></header><section class="section"><div class="reading">{selected.map(c=><blockquote class="quote"><p>{c.shareQuote}</p><footer>ReadTao Reflection · <a href={`/tao-te-ching/${c.slug}/`}>Chapter {c.number}</a></footer></blockquote>)}</div></section>
+</BaseLayout>
+<style>.intro{padding:clamp(4rem,8vw,7rem) 0}.lead{font-size:1.2rem}.quote footer{font:600 .75rem/1.4 var(--sans);color:var(--muted)}</style>
