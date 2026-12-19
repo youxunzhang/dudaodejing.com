@@ -57,9 +57,7 @@ export default {
       url.pathname = url.pathname.slice(0, -'index.html'.length);
       shouldRedirect = true;
     }
-    if (url.protocol !== 'https:' || url.hostname !== 'readtao.com') {
-      url.protocol = 'https:'; url.hostname = 'readtao.com'; url.port = '';
-      shouldRedirect = true;
+ 
     }
     const lastSegment = url.pathname.split('/').filter(Boolean).at(-1) || '';
     if (url.pathname !== '/' && !url.pathname.endsWith('/') && !lastSegment.includes('.')) {
