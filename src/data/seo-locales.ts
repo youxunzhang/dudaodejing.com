@@ -4,7 +4,7 @@ export interface AlternateLink { lang: string; href: string; }
 // Chinese-only pages to the English homepage as an alternate translation.
 export function localeAlternates(pathname: string): AlternateLink[] {
   const pairs = [
-    ['/', '/zh/'],
+    ['/en/', '/'],
     ['/tao-te-ching/', '/zh/daodejing/'],
     ['/print-tao-te-ching/', '/zh/print-daodejing/'],
   ];
@@ -15,9 +15,9 @@ export function localeAlternates(pathname: string): AlternateLink[] {
     pairs.push([`/tao-te-ching/chapter-${number}/`, `/zh/daodejing/${number}/`]);
   }
   const pair = pairs.find((items) => items.includes(pathname));
-  return pair ? [{ lang: 'en', href: pair[0] }, { lang: 'zh-CN', href: pair[1] }, { lang: 'x-default', href: pair[0] }] : [];
+  return pair ? [{ lang: 'en', href: pair[0] }, { lang: 'zh-CN', href: pair[1] }, { lang: 'x-default', href: pair[1] }] : [];
 }
 
 export function counterpartHref(pathname: string, isChinese: boolean): string {
-  return localeAlternates(pathname).find((item) => item.lang === (isChinese ? 'en' : 'zh-CN'))?.href || (isChinese ? '/' : '/zh/');
+  return localeAlternates(pathname).find((item) => item.lang === (isChinese ? 'en' : 'zh-CN'))?.href || (isChinese ? '/en/' : '/');
 }

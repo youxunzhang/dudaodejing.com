@@ -22,7 +22,7 @@ const canonical=`${SITE.url}/zh/live/`;
     <script is:inline type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,description,url:canonical,inLanguage:'zh-CN'})} />
   </head>
   <body>
-    <header class="studio-header"><a class="studio-brand" href="/zh/"><span>道</span> 读道</a><h1>道德经 · 直播循环朗读</h1><a href="/daodejing/">普通朗读页 ↗</a></header>
+    <header class="studio-header"><a class="studio-brand" href="/"><span>道</span> 读道</a><h1>道德经 · 直播循环朗读</h1><a href="/daodejing/">普通朗读页 ↗</a></header>
     <main class="studio" id="studio">
       <aside class="console" aria-label="直播播放控制">
         <p class="console-kicker">先调好画面，再开始共读</p><h2>让经文留在镜头中央。</h2>
@@ -47,7 +47,7 @@ const canonical=`${SITE.url}/zh/live/`;
           <div class="projection" id="projection">
             <header class="projection-heading"><p>老子 · 道德经</p><div class="chapter-heading"><span class="seal" aria-hidden="true">道</span><h2 id="screen-chapter">第一章</h2></div><div class="chapter-rule"><span id="screen-position">01 / 81</span><span>慢慢读 · 静静听</span></div></header>
             <div class="text-area" id="text-area"><p class="projection-text" id="projection-text" lang="zh-Hans">{reading.pages[0].map((index)=><span data-live-segment={index} class:list={{active:index===0}}>{data.simplified[index]}</span>)}</p></div>
-            <footer class="projection-footer"><span class="footer-rule"></span><p id="screen-mode">八十一章 · 循环共读</p><small>读道 readtao.com · 普通话合成朗读</small></footer>
+            <footer class="projection-footer"><span class="footer-rule"></span><p id="screen-mode">八十一章 · 循环共读</p><small>读道 dudaodejing.com · 普通话合成朗读</small></footer>
           </div>
         </div>
         <p class="monitor-note">全屏后只显示取景画面。留白用于避开直播平台顶部信息及底部评论区。</p>

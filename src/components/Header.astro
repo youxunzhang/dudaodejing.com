@@ -7,11 +7,11 @@ const currentNav = isChinese ? zhNav : nav;
 ---
 <header class="site-header">
   <div class="container bar">
-    <a class="brand" href={isChinese ? '/zh/' : '/'} aria-label={isChinese ? '读道中文首页' : 'Read Tao home'}><span>道</span> {isChinese ? '读道' : 'Read Tao'}</a>
+    <a class="brand" href={isChinese ? '/' : '/en/'} aria-label={isChinese ? '读道德经中文首页' : 'Read Tao home'}><span>道</span> {isChinese ? '读道德经' : 'Read Tao'}</a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav">{isChinese ? '菜单' : 'Menu'}</button>
     <nav id="site-nav" aria-label={isChinese ? '主导航' : 'Main navigation'}>
       {currentNav.map(([label, href]) => <a href={href}>{label}</a>)}
-      <a class="language-link" href={languageHref || (isChinese ? '/' : '/zh/')} hreflang={isChinese ? 'en' : 'zh-CN'}>{isChinese ? 'English' : '中文'}</a>
+      <a class="language-link" href={languageHref || (isChinese ? '/en/' : '/')} hreflang={isChinese ? 'en' : 'zh-CN'}>{isChinese ? 'English' : '中文'}</a>
     </nav>
   </div>
 </header>

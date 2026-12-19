@@ -1,6 +1,8 @@
-# ReadTao.com
+# 读道德经 · dudaodejing.com
 
-A calm, static reading site for the *Tao Te Ching*: the original Chinese, clear English paraphrases, practical reflections, and 81 data-driven chapter pages.
+以中文阅读《道德经》为主的静态网站，提供八十一章原文、译文、注释、拼音跟读与朗读。
+
+根首页 `/` 使用简体中文；原中文首页 `/zh/` 永久重定向（308）至 `/`，静态托管提供 HTML 跳转后备。英文首页保留在 `/en/`。语言切换、canonical、hreflang 和站点地图均使用 `https://dudaodejing.com`；章节地址保持不变。
 
 ## Local development
 
@@ -22,7 +24,7 @@ The production site is emitted to `dist/` and can be deployed to Cloudflare Page
 
 Production's daily reading is updated by the bundled Cloudflare Worker on each request. Static hosting and `astro dev` / `astro preview` show the chapter selected at render/build time; use the Worker and `npm run check:daily` to verify daily rollover. The shared calendar helper is `src/data/daily-reading.ts`: the user selected 2026-12-06 as Chapter 34. The reading advances at midnight Asia/Shanghai (UTC+8), wraps from Chapter 81 to Chapter 1, and continues across calendar years. Cache lifetimes end no later than the next China midnight, and build-time asset validators are removed for the two changing pages.
 
-The public `readtao.com` domain is deployed by Cloudflare Workers Builds from GitHub `main`. Use `npm run build` then `npx wrangler deploy`; the tracked `wrangler.jsonc` selects the existing `readtao-com` Worker, `dist/server/index.js`, and static assets in `dist/`. Keep this configuration so Wrangler does not automatically add an Astro server adapter or change the build output. The separate Sites deployment does not update this public domain. Verify the Cloudflare check and the public homepage/new routes after pushing; a successful Git push or local build alone does not mean the public website is updated.
+The public `dudaodejing.com` domain is deployed by Cloudflare Workers Builds from GitHub `main`. Use `npm run build` then `npx wrangler deploy`; the tracked `wrangler.jsonc` selects the existing `dudaodejing-com` Worker, `dist/server/index.js`, and static assets in `dist/`. Keep this configuration so Wrangler does not automatically add an Astro server adapter or change the build output. The separate Sites deployment does not update this public domain. Verify the Cloudflare check and the public homepage/new routes after pushing; a successful Git push or local build alone does not mean the public website is updated.
 
 ## Content and configuration
 

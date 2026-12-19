@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'parse5';
 
 const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
-const siteOrigin = 'https://readtao.com';
+const siteOrigin = 'https://dudaodejing.com';
 const errors = [];
 const pageData = new Map();
 const nodes = (node, predicate) => [...(predicate(node) ? [node] : []), ...(node.childNodes || []).flatMap((child) => nodes(child, predicate))];
@@ -54,7 +54,7 @@ async function targetExists(pathname) {
 
 const allFiles = await walk(distDir);
 const htmlFiles = allFiles.filter((file) => file.endsWith('.html'));
-const indexableFiles = htmlFiles.filter((file) => !file.endsWith(`${sep}404.html`));
+const indexableFiles = htmlFiles.filter((file) => !file.endsWith(`${sep}404.html`) && pagePath(file) !== '/zh/');
 const titles = new Map();
 const descriptions = new Map();
 const canonicals = new Map();
@@ -62,6 +62,10 @@ const canonicals = new Map();
 for (const file of htmlFiles) {
   const html = await readFile(file, 'utf8');
   const route = pagePath(file);
+  if (route === '/zh/') {
+    if (!/<meta[^>]*http-equiv="refresh"/i.test(html)) errors.push('/zh/: missing static redirect fallback');
+    continue;
+  }
   const title = firstMatch(html, /<title>(.*?)<\/title>/is);
   const description = firstMatch(html, /<meta\s+name="description"\s+content="([^"]*)"/i);
   const canonical = firstMatch(html, /<link\s+rel="canonical"\s+href="([^"]*)"/i);

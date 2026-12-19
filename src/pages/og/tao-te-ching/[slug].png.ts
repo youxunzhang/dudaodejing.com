@@ -38,7 +38,7 @@ function textLines(lines: string[], x: number, y: number, lineHeight: number, cl
 export const GET: APIRoute = async ({ props }) => {
   const chapter = props.chapter as TaoChapter;
   const chapterNumber = String(chapter.number).padStart(2, '0');
-  const chapterUrl = `https://readtao.com/tao-te-ching/${chapter.slug}/?ref=card`;
+  const chapterUrl = `https://dudaodejing.com/tao-te-ching/${chapter.slug}/?ref=card`;
   const titleLines = wrapLines(chapter.title, 24, 2);
   const quoteLines = wrapLines(chapter.shareQuote, 27, 4);
   const qrSvg = await QRCode.toString(chapterUrl, {

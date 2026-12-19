@@ -59,13 +59,18 @@ export default {
     }
  
     
+    if (url.pathname === '/zh' || url.pathname === '/zh/') {
+      url.pathname = '/';
+      shouldRedirect = true;
+    }
+
     const lastSegment = url.pathname.split('/').filter(Boolean).at(-1) || '';
     if (url.pathname !== '/' && !url.pathname.endsWith('/') && !lastSegment.includes('.')) {
       url.pathname += '/'; shouldRedirect = true;
     }
     if (shouldRedirect) return Response.redirect(url.toString(), 308);
 
-    const daily = (url.pathname === '/' || url.pathname === '/daily-tao/') && ['GET', 'HEAD'].includes(request.method);
+    const daily = (url.pathname === '/en/' || url.pathname === '/daily-tao/') && ['GET', 'HEAD'].includes(request.method);
     if (!daily) return env.ASSETS.fetch(request);
     // Old static-asset validators must never turn a new day into a 304.
     const assetRequest = new Request(request, { method: 'GET' });

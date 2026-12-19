@@ -19,7 +19,7 @@ for (const [date, number] of [
 assert.equal(dailyReadingDateKey(new Date('2026-12-05T16:00:00Z')), '2026-12-06');
 assert.equal(dailyReadingDateKey(new Date('2026-12-06T15:59:59Z')), '2026-12-06');
 
-const pages = new Map(await Promise.all(['/', '/daily-tao/'].map(async path => [path, await readFile(new URL(`../dist${path}index.html`, import.meta.url), 'utf8')])));
+const pages = new Map(await Promise.all(['/en/', '/daily-tao/'].map(async path => [path, await readFile(new URL(`../dist${path}index.html`, import.meta.url), 'utf8')])));
 const assetRequests = [];
 const harness = `import worker, {rewriteDailyReading} from '../dist/server/index.js';
     export default {async fetch(request,env) {
@@ -59,7 +59,7 @@ try {
     const yesterday=chapters[dailyReadingIndex(new Date(now.getTime()-86400000))];
     const tomorrow=chapters[dailyReadingIndex(new Date(now.getTime()+86400000))];
     for (const path of pages.keys()) {
-      const response=await mf.dispatchFetch(`https://readtao.com${path}`,{headers:{'x-test-date':date}});
+      const response=await mf.dispatchFetch(`https://dudaodejing.com${path}`,{headers:{'x-test-date':date}});
       assert.equal(response.status,200);
       assert.equal(response.headers.get('x-readtao-reading-date'),date.slice(0,10));
       assert.equal(response.headers.get('etag'),null);
@@ -81,7 +81,7 @@ try {
     }
   }
   for (const agent of ['Googlebot','Mozilla/5.0']) {
-    const response=await mf.dispatchFetch('https://readtao.com/daily-tao/',{headers:{'User-Agent':agent,'If-None-Match':'"build-time"','If-Modified-Since':'Mon, 01 Dec 2025 00:00:00 GMT','Range':'bytes=0-10'}});
+    const response=await mf.dispatchFetch('https://dudaodejing.com/daily-tao/',{headers:{'User-Agent':agent,'If-None-Match':'"build-time"','If-Modified-Since':'Mon, 01 Dec 2025 00:00:00 GMT','Range':'bytes=0-10'}});
     assert.equal(response.status,200,'Old conditional or Range requests must still receive a complete current reading');
     assert.equal(assetRequests.at(-1).headers.has('if-none-match'),false);
     assert.equal(assetRequests.at(-1).headers.has('if-modified-since'),false);
@@ -89,12 +89,12 @@ try {
     const doc=parse(await response.text());
     assert.deepEqual(field(doc,'number'),Array(2).fill(String(chapters[dailyReadingIndex()].number)));
   }
-  const head=await mf.dispatchFetch('https://readtao.com/daily-tao/',{method:'HEAD'});
+  const head=await mf.dispatchFetch('https://dudaodejing.com/daily-tao/',{method:'HEAD'});
   assert.equal(head.status,200); assert.equal(await head.text(),'');
   assert.ok(head.headers.get('x-readtao-reading-date'));
-  const missing=await mf.dispatchFetch('https://readtao.com/missing-page/');
+  const missing=await mf.dispatchFetch('https://dudaodejing.com/missing-page/');
   assert.equal(missing.status,404);
-  const audio=await mf.dispatchFetch('https://readtao.com/audio/test.mp3',{headers:{Range:'bytes=0-10'}});
+  const audio=await mf.dispatchFetch('https://dudaodejing.com/audio/test.mp3',{headers:{Range:'bytes=0-10'}});
   assert.equal(audio.status,206); assert.equal(audio.headers.get('content-range'),'bytes 0-10/100');
   assert.equal(await audio.text(),'audio-range');
   console.log('Daily reading tests passed: Chapter 34 anchor, China midnight, 81-to-1 wrap, leap days, year continuity, HTML rewriting, crawler parity, cache validators, HEAD and audio Range passthrough.');

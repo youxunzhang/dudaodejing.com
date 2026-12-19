@@ -7,7 +7,7 @@ const description = '阅读《太上老君说常清静经》简体原文及所�
 const jsonLd = [{ '@context':'https://schema.org', '@type':'WebPage', name:title, description, url:`${SITE.url}/zh/qingjing-jing/`, inLanguage:'zh-CN' }, { '@context':'https://schema.org', '@type':'AudioObject', name:'清静经全文普通话合成语音朗读（含附录）', contentUrl:`${SITE.url}/audio/qingjing-jing-xiaoxiao.mp3`, encodingFormat:'audio/mpeg', duration:'PT3M34S', inLanguage:'zh-CN', isAccessibleForFree:true }, {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'中文首页',item:`${SITE.url}/zh/`},{'@type':'ListItem',position:2,name:'经典文库',item:`${SITE.url}/zh/classics/`},{'@type':'ListItem',position:3,name:'清静经',item:`${SITE.url}/zh/qingjing-jing/`}]}];
 ---
 <BaseLayout title={title} description={description} lang="zh-CN" jsonLd={jsonLd}>
-  <div class="container"><nav class="breadcrumbs" aria-label="面包屑"><a href="/zh/">中文首页</a> · <a href="/zh/classics/">经典文库</a> · 清静经</nav></div>
+  <div class="container"><nav class="breadcrumbs" aria-label="面包屑"><a href="/">中文首页</a> · <a href="/zh/classics/">经典文库</a> · 清静经</nav></div>
   <header class="scripture-hero container"><p class="eyebrow">道教经典 · 阅读与听读</p><h1>清静经</h1><p class="full-name">太上老君说常清静经</p><p class="intro">常应常静，常清静矣。<br />留一段安静的时间，读原文，也听经文。</p><div class="button-row"><a class="button primary" href="#listen">播放听经 ↓</a><a class="button" href="#text">阅读原文 ↓</a><a class="button" href="/zh/classics/">浏览更多经典</a></div></header>
   <div class="container scripture-layout">
     <aside class="text-directory"><p class="eyebrow">本页目录</p><nav aria-label="清静经段落">{scripture.sections.map((s)=><a href={`#${s.id}`}>{s.title}</a>)}<a href="#sources">版本与来源</a></nav></aside>

@@ -57,7 +57,7 @@ const jsonLd = {
 <BaseLayout title={title} description={description} lang="zh-CN" jsonLd={jsonLd}>
   <section class="compare-hero">
     <div class="wide-container">
-      <nav class="breadcrumbs" aria-label="面包屑导航"><a href="/zh/">中文首页</a> / 道德经版本对照</nav>
+      <nav class="breadcrumbs" aria-label="面包屑导航"><a href="/">中文首页</a> / 道德经版本对照</nav>
       <div class="hero-copy">
         <p class="eyebrow">古本与传世本 · 逐章比读</p>
         <h1>同一章，三种《道德经》</h1>
@@ -261,7 +261,7 @@ const jsonLd = {
     }));
     root.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
       const version = versionById.get(button.dataset.copy);
-      const text = `《道德经》第${selectedChapter}章｜${version.name}\n\n${version.texts[selectedChapter - 1]}\n\n来源：readtao.com/zh/compare/`;
+      const text = `《道德经》第${selectedChapter}章｜${version.name}\n\n${version.texts[selectedChapter - 1]}\n\n来源：dudaodejing.com/zh/compare/`;
       await navigator.clipboard.writeText(text);
       button.textContent = '已复制';
       setTimeout(() => { button.textContent = '复制'; }, 1600);

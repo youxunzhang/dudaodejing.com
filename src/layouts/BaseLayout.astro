@@ -14,7 +14,7 @@ const { title, description, image = '/og-default.png', shareCard, shareText, typ
 const canonical = new URL(Astro.url.pathname, SITE.url);
 const imageUrl = new URL(shareCard || image, SITE.url);
 const schemas = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
-const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/zh/';
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/en/';
 const isChinese = lang.toLowerCase().startsWith('zh');
 const localizedLinks = alternates.length ? alternates : localeAlternates(Astro.url.pathname);
 const pageSchema = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${canonical.href}#webpage`, name: title, description, url: canonical.href, inLanguage: lang };

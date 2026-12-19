@@ -2,8 +2,9 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: process.env.PUBLIC_SITE_URL || 'https://readtao.com',
+  site: process.env.PUBLIC_SITE_URL || 'https://dudaodejing.com',
   output: 'static',
   trailingSlash: 'always',
-  integrations: [sitemap()]
+  redirects: { '/zh/': { destination: '/', status: 308 } },
+  integrations: [sitemap({ filter: (page) => new URL(page).pathname !== '/zh/' })]
 });
