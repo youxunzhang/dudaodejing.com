@@ -58,7 +58,7 @@ export default {
       shouldRedirect = true;
     }
  
-    }
+    
     const lastSegment = url.pathname.split('/').filter(Boolean).at(-1) || '';
     if (url.pathname !== '/' && !url.pathname.endsWith('/') && !lastSegment.includes('.')) {
       url.pathname += '/'; shouldRedirect = true;
