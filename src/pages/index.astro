@@ -45,7 +45,7 @@ const jsonLd = [websiteSchema,
       </aside>
       <button class="directory-backdrop" data-close-directory aria-label="关闭目录遮罩" tabindex="-1"></button>
       <main class="reader-workspace" id="reading-pane" tabindex="-1">
-        <header class="reader-topbar"><div class="topbar-title"><button class="icon-button open-directory" data-open-directory aria-label="打开章节目录" aria-controls="reader-directory" aria-expanded="false"><ReaderIcon name="menu" /></button><h1>读道德经 <span>自选章节阅读</span></h1></div><a class="reading-mode-link" data-notes-link href="/zh/daodejing/1/">查看注释与古注 ↗</a></header>
+        <header class="reader-topbar"><div class="topbar-title"><button class="icon-button open-directory" data-open-directory aria-label="打开章节目录" aria-controls="reader-directory" aria-expanded="false"><ReaderIcon name="menu" /></button><h1>读道德经 <span>自选章节阅读</span></h1></div><div class="topbar-actions"><button class="chapter-picker-open" data-open-chapter-picker aria-label="选章节" aria-haspopup="dialog" aria-controls="quick-chapter-picker" disabled>选章节 <span class="current-chapter-number" data-current-chapter-number>1</span><span aria-hidden="true">⌄</span></button><a class="reading-mode-link" data-notes-link href="/zh/daodejing/1/">查看注释与古注 ↗</a></div></header>
         <div class="reader-scroll" data-reader-scroll>
           {chapters.map(chapter => <article class="reader-chapter" id={`chapter-${chapter.number}`} data-reader-chapter={chapter.number} aria-labelledby={`reader-heading-${chapter.number}`}>
             <header class="chapter-intro"><p class="reader-eyebrow">{chapter.number <= 37 ? '道经' : '德经'} · 八十一章之 {String(chapter.number).padStart(2, '0')}</p><h2 id={`reader-heading-${chapter.number}`}>{chapter.label}</h2><p class="chapter-subtitle">{chapter.title}<span>先读原文，再慢慢体会。</span></p></header>
@@ -75,6 +75,18 @@ const jsonLd = [websiteSchema,
           <noscript><p>未启用 JavaScript，可阅读全部八十一章，并使用音频控件播放全文。选章、单章播放和阅读设置需启用 JavaScript。</p></noscript>
         </div>
       </main>
+      <dialog class="quick-chapter-picker" id="quick-chapter-picker" aria-labelledby="quick-picker-title" aria-describedby="quick-picker-description">
+        <div class="quick-picker-content">
+          <header class="quick-picker-heading"><div><h2 id="quick-picker-title">想读第几章？</h2><p id="quick-picker-description">直接输入章数，或点击下方数字。</p></div><button class="icon-button" data-close-chapter-picker aria-label="关闭选章节"><ReaderIcon name="close" /></button></header>
+          <form class="quick-chapter-jump" data-chapter-jump>
+            <label for="quick-chapter-number">跳转到第</label><input id="quick-chapter-number" data-chapter-number type="number" min="1" max="81" step="1" required inputmode="numeric" aria-label="章节数" /><span>章</span><button type="submit">前往</button>
+          </form>
+          <nav class="quick-chapter-grid" aria-label="八十一章快速选择">
+            {chapters.map(chapter => <button type="button" data-quick-chapter={chapter.number} aria-label={`跳转到第${chapter.number}章`} aria-current={chapter.number === 1 ? 'page' : undefined} title={`${chapter.label} · ${chapter.title}`}>{chapter.number}</button>)}
+          </nav>
+          <p class="quick-picker-note">第 1—37 章为道经 · 第 38—81 章为德经</p>
+        </div>
+      </dialog>
     </div>
     <script is:inline id="chapter-reader-timeline" type="application/json" set:html={JSON.stringify(timeline)} />
     <script>import '../scripts/chapter-reader';</script>

@@ -31,6 +31,10 @@ if (root) {
   const sidebar = root.querySelector<HTMLElement>('.reader-sidebar')!;
   const openDirectory = root.querySelector<HTMLButtonElement>('[data-open-directory]')!;
   const search = root.querySelector<HTMLInputElement>('[data-search]')!;
+  const chapterPicker = root.querySelector<HTMLDialogElement>('#quick-chapter-picker')!;
+  const openChapterPicker = root.querySelector<HTMLButtonElement>('[data-open-chapter-picker]')!;
+  const chapterNumberInput = root.querySelector<HTMLInputElement>('[data-chapter-number]')!;
+  const quickChapterButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-quick-chapter]')];
   const mobile = matchMedia('(max-width: 700px)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const storageKey = 'dudaodejing-chapter-reader-v1';
@@ -94,6 +98,8 @@ if (root) {
     chapterNumber = number;
     chapterElements.forEach((element, index) => { element.hidden = index !== number - 1; });
     links.forEach((link, index) => { if (index === number - 1) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current'); });
+    quickChapterButtons.forEach((button, index) => { if (index === number - 1) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current'); });
+    root!.querySelector('[data-current-chapter-number]')!.textContent = String(number);
     previous.disabled = number === 1; next.disabled = number === 81;
     const current = chapterElements[number - 1];
     const label = current.querySelector('h2')!.textContent!;
@@ -158,6 +164,29 @@ if (root) {
   previous.addEventListener('click', () => selectChapter(chapterNumber - 1));
   next.addEventListener('click', () => selectChapter(chapterNumber + 1));
   links.forEach(link => link.addEventListener('click', event => { event.preventDefault(); selectChapter(Number(link.dataset.chapterLink)); }));
+  function chooseFromPicker(number: number) {
+    if (!validChapter(number)) return;
+    // A previous sidebar search must not hide the newly selected chapter.
+    search.value = '';
+    links.forEach(link => { link.hidden = false; });
+    root!.querySelector<HTMLElement>('[data-no-results]')!.hidden = true;
+    chapterPicker.close();
+    selectChapter(number);
+  }
+  openChapterPicker.addEventListener('click', () => {
+    closeMenu();
+    root!.querySelector<HTMLDetailsElement>('.reader-settings')!.open = false;
+    chapterNumberInput.value = String(chapterNumber);
+    chapterPicker.showModal();
+    if (!mobile.matches) { chapterNumberInput.focus(); chapterNumberInput.select(); }
+  });
+  root.querySelector('[data-close-chapter-picker]')!.addEventListener('click', () => chapterPicker.close());
+  chapterPicker.addEventListener('click', event => { if (event.target === chapterPicker) chapterPicker.close(); });
+  root.querySelector<HTMLFormElement>('[data-chapter-jump]')!.addEventListener('submit', event => {
+    event.preventDefault();
+    chooseFromPicker(chapterNumberInput.valueAsNumber);
+  });
+  quickChapterButtons.forEach(button => button.addEventListener('click', () => chooseFromPicker(Number(button.dataset.quickChapter))));
   lines.forEach(line => line.addEventListener('click', () => void playAt(timeline.segments[Number(line.dataset.firstSegment)].start)));
   progress.addEventListener('input', () => { seek(chapter().start + Number(progress.value)); scheduleBoundary(); save(); });
   speed.addEventListener('change', () => { audio.playbackRate = Number(speed.value); scheduleBoundary(); save(); });
@@ -229,6 +258,7 @@ if (root) {
   if (typeof saved.follow === 'boolean') follow.checked = saved.follow;
   audio.playbackRate = Number(speed.value);
   document.documentElement.classList.add('reader-ready');
+  openChapterPicker.disabled = false;
   const explicitChapter = parseHash();
   const initial = explicitChapter ?? (validChapter(Number(saved.chapter)) ? Number(saved.chapter) : 1);
   const restoreOffset = (!explicitChapter || explicitChapter === saved.chapter) && Number.isFinite(saved.offset);
