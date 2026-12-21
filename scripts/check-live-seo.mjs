@@ -6,7 +6,7 @@ const origin = 'https://dudaodejing.com';
 const failures = [];
 const walk = (node, predicate) => [...(predicate(node) ? [node] : []), ...(node.childNodes || []).flatMap((child) => walk(child, predicate))];
 const attr = (node, key) => node.attrs?.find((item) => item.name === key)?.value;
-const samples = ['/', '/daily-tao/', '/topics/desire/', '/en/', '/tao-te-ching/', '/zh/daodejing/', '/tao-te-ching/chapter-37/', '/zh/daodejing/37/', '/zh/daodejing/81/', '/zh/qingjing-jing/', '/zh/classics/', '/zh/compare/?chapter=19'];
+const samples = ['/', '/zh/explore/', '/daily-tao/', '/topics/desire/', '/en/', '/tao-te-ching/', '/zh/daodejing/', '/tao-te-ching/chapter-37/', '/zh/daodejing/37/', '/zh/daodejing/81/', '/zh/qingjing-jing/', '/zh/classics/', '/zh/compare/?chapter=19'];
 
 const results = await Promise.allSettled(samples.map(async (path) => {
   const started = new Date();
@@ -16,6 +16,9 @@ const results = await Promise.allSettled(samples.map(async (path) => {
   const canonical = walk(doc, (node) => node.tagName === 'link' && attr(node, 'rel') === 'canonical');
   assert.equal(canonical.length, 1, `${path}: duplicate/missing canonical`);
   assert.equal(attr(canonical[0], 'href'), origin + new URL(path, origin).pathname, `${path}: incorrect canonical`);
+  if (path === '/') {
+    assert.equal(walk(doc, node => attr(node, 'data-chapter-link') !== undefined).length, 81, 'Homepage must expose all 81 chapter choices');
+  }
   if (path === '/en/' || path === '/daily-tao/') {
     const readingDate = response.headers.get('x-readtao-reading-date');
     assert.match(readingDate || '', /^\d{4}-\d{2}-\d{2}$/, `${path}: missing edge daily reading date`);
@@ -36,7 +39,12 @@ const results = await Promise.allSettled(samples.map(async (path) => {
 }));
 for (const result of results) if (result.status === 'rejected') failures.push(result.reason.message);
 
-for (const path of ['/index.html', '/zh/', '/zh/index.html', '/tao-te-ching/chapter-1']) {
+const httpResponse = await fetch('http://dudaodejing.com/', { redirect: 'manual' });
+if (![301, 308].includes(httpResponse.status) || httpResponse.headers.get('location') !== `${origin}/`) {
+  failures.push('HTTP homepage must permanently redirect to HTTPS');
+}
+
+for (const path of ['/index.html', '/zh/', '/zh/index.html', '/zh/reader/', '/zh/reader/index.html', '/tao-te-ching/chapter-1']) {
   const response = await fetch(origin + path, { redirect: 'manual' });
   const target = path.startsWith('/zh/') ? '/' : path.endsWith('index.html') ? path.slice(0, -'index.html'.length) : `${path}/`;
   if (response.status !== 308 || new URL(response.headers.get('location') || '/', origin).href !== origin + target) failures.push(`${path}: expected permanent redirect to ${target}`);

@@ -5,7 +5,7 @@ import { SITE } from '../../config';
 import { readerTexts } from '../../data/reader-texts';
 import { taoImageChapters } from '../../data/tao-image-chapters';
 
-const title = '道德经全文打印版｜81章简体、繁体可打印 PDF｜读道';
+const title = '道德经全文打印版｜81章简体、繁体可打印 PDF｜读道德经';
 const description = '《道德经》81章全文打印版，支持简体与繁体切换，可选择双栏省纸、单栏标准或每章单独一页，并可直接打印或保存为 PDF。';
 const printChapters = taoImageChapters.map((chapter, index) => ({
   number: chapter.number,
@@ -26,7 +26,7 @@ const jsonLd = [
     introduction="一次排好全部八十一章，可切换简体或繁体，并选择双栏省纸、单栏标准或每章单独一页。点击打印后，也可以在浏览器中选择“另存为 PDF”。"
     editionNote="王弼通行本整理稿 · 标点为现代编辑整理"
     chapters={printChapters}
-    homeHref="/zh/"
+    homeHref="/"
     homeLabel="中文首页"
     primaryLabel="简体字"
     alternateLabel="繁体字"

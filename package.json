@@ -13,12 +13,13 @@
     "check:seo": "node scripts/audit-seo.mjs && node --experimental-strip-types scripts/test-seo-routing.mjs && npm run check:daily",
     "check:daily": "node --experimental-strip-types scripts/test-daily-reading.mjs",
     "check:seo:live": "node --experimental-strip-types scripts/check-live-seo.mjs",
-    "check:data": "node --experimental-strip-types scripts/validate-tao-image-data.mjs && npm run check:readings && npm run check:pinyin && npm run check:questions && npm run check:live-reader",
+    "check:data": "node --experimental-strip-types scripts/validate-tao-image-data.mjs && npm run check:readings && npm run check:pinyin && npm run check:questions && npm run check:live-reader && npm run check:reader",
     "check:live-reader": "node --experimental-strip-types scripts/test-live-reading.mjs",
     "check:questions": "node --experimental-strip-types scripts/validate-tao-questions.mjs",
     "check:pinyin": "node --experimental-strip-types scripts/validate-tao-pinyin.mjs",
     "check:readings": "node --experimental-strip-types scripts/validate-tao-readings.mjs",
-    "check:image-maker": "npm run check:data"
+    "check:image-maker": "npm run check:data",
+    "check:reader": "node --experimental-strip-types scripts/test-chapter-reader.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.6.0",

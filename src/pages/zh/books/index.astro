@@ -5,7 +5,7 @@ import { zhBookRecommendations, type ZhBookCategory } from '../../../data/zh-boo
 
 const categories: Array<'全部' | ZhBookCategory> = ['全部', '入门导读', '经典注本', '版本考据', '思想研究', '生活解读', '延伸阅读'];
 const levelOrder = { '入门': 1, '进阶': 2, '研究': 3 } as const;
-const title = '道德经书籍推荐｜从入门到版本考据的中文书单｜读道';
+const title = '道德经书籍推荐｜从入门到版本考据的中文书单｜读道德经';
 const description = `精选${zhBookRecommendations.length}本道德经、老子与道家相关书籍，按入门导读、经典注本、版本考据、思想研究和生活解读分类，并说明每本书适合谁、为什么值得读。`;
 const pageUrl = `${SITE.url}/zh/books/`;
 const jsonLd = [
@@ -16,7 +16,7 @@ const jsonLd = [
     description,
     url: pageUrl,
     inLanguage: 'zh-CN',
-    isPartOf: { '@type': 'WebSite', name: 'Read Tao', url: SITE.url },
+    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
   },
   {
     '@context': 'https://schema.org',

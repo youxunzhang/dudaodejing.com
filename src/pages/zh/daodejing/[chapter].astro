@@ -14,13 +14,13 @@ const { chapter } = Astro.props as { chapter: ReadingChapter };
 const pinyinParagraphs = chapter.original.map(annotateSimplifiedPinyin);
 const previous = readingChapters[chapter.number - 2];
 const next = readingChapters[chapter.number];
-const title = `道德经第${chapter.number}章：${chapter.featuredQuote}｜原文、翻译与注释 · 读道`;
+const title = `道德经第${chapter.number}章：${chapter.featuredQuote}｜原文、翻译与注释 · 读道德经`;
 const description = `《道德经》第${chapter.number}章“${chapter.featuredQuote}”：阅读原文、简体拼音、注释与白话译文，对照王弼本、河上公本和帛书合校本，附王弼、苏辙古注。${chapter.translation.slice(0, 40)}`;
 const sections = [['original', '原文'], ['quotes', '本章名句'], ['simplified-pinyin', '简体原文与拼音'], ['versions', '三版本对照'], ['notes', '注释'], ['translation', '译文'], ['wang-bi', '王弼《道德经注》'], ['su-zhe', '苏辙《老子解》']];
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, inLanguage: 'zh-CN', url: `${SITE.url}${chapter.href}`, author: { '@type': 'Organization', name: '读道', url: SITE.url }, isPartOf: { '@type': 'Book', name: '道德经' } },
+  { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, inLanguage: 'zh-CN', url: `${SITE.url}${chapter.href}`, author: { '@type': 'Organization', name: SITE.name, url: SITE.url }, isPartOf: { '@type': 'Book', name: '道德经' } },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-    { '@type': 'ListItem', position: 1, name: '中文首页', item: `${SITE.url}/zh/` },
+    { '@type': 'ListItem', position: 1, name: '中文首页', item: `${SITE.url}/` },
     { '@type': 'ListItem', position: 2, name: '原文译文', item: `${SITE.url}/zh/daodejing/` },
     { '@type': 'ListItem', position: 3, name: `第${chapter.number}章`, item: `${SITE.url}${chapter.href}` },
   ] },

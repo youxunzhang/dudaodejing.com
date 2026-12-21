@@ -40,7 +40,7 @@ const comparisonData = {
   titles: chapterTitles,
   versions: versions.map(({ id, name, texts }) => ({ id, name, texts })),
 };
-const title = '道德经版本对照｜王弼本、帛书合校本、河上公本逐章比较｜读道';
+const title = '道德经版本对照｜王弼本、帛书合校本、河上公本逐章比较｜读道德经';
 const description = '逐章对照完整的《道德经》王弼通行本、马王堆帛书甲乙合校本与河上公章句本。可选择1—81章、显示或隐藏版本、突出异文并复制原文。';
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -50,7 +50,7 @@ const jsonLd = {
   url: `${SITE.url}/zh/compare/`,
   inLanguage: 'zh-CN',
   about: { '@type': 'Book', name: '道德经', author: { '@type': 'Person', name: '老子' } },
-  isPartOf: { '@type': 'WebSite', name: 'Read Tao', url: SITE.url },
+  isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
 };
 ---
 

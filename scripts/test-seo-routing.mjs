@@ -5,6 +5,13 @@ import worker from '../dist/server/index.js';
 import { localeAlternates, counterpartHref } from '../src/data/seo-locales.ts';
 
 for (const [input, target] of [
+  ['https://dudaodejing.com/zh/reader/', 'https://dudaodejing.com/'],
+  ['http://dudaodejing.com/zh/reader/index.html?ref=bookmark', 'https://dudaodejing.com/?ref=bookmark'],
+  ['https://dudaodejing.com/zh/reader', 'https://dudaodejing.com/'],
+  ['http://dudaodejing.com/', 'https://dudaodejing.com/'],
+  ['http://dudaodejing.com/zh/index.html?ref=test', 'https://dudaodejing.com/?ref=test'],
+  ['http://dudaodejing.com/zh/daodejing/37?utm_source=test', 'https://dudaodejing.com/zh/daodejing/37/?utm_source=test'],
+  ['http://dudaodejing.com/audio/test.mp3', 'https://dudaodejing.com/audio/test.mp3'],
   ['https://dudaodejing.com/zh/index.html?chapter=1', 'https://dudaodejing.com/?chapter=1'],
   ['https://dudaodejing.com/zh', 'https://dudaodejing.com/'],
   ['https://dudaodejing.com/zh/?ref=test', 'https://dudaodejing.com/?ref=test'],
@@ -51,3 +58,10 @@ assert.equal(counterpartHref('/', true), '/en/');
 assert.equal(counterpartHref('/en/', false), '/');
 assert.equal(counterpartHref('/zh/classics/', true), '/en/');
 console.log('Chinese default homepage, English homepage, canonical URLs and language switches passed.');
+
+const homepage = parse(await readFile(new URL('../dist/index.html', import.meta.url), 'utf8'));
+assert.equal(nodes(homepage, node => attr(node, 'id') === 'chapter-reader').length, 1, 'Root must serve the chapter reader directly');
+assert.equal(nodes(homepage, node => attr(node, 'data-reader-chapter') !== undefined).length, 81, 'All 81 chapters must remain available on the homepage');
+assert.equal(nodes(homepage, node => attr(node, 'data-chapter-link') !== undefined).length, 81);
+assert.ok(nodes(homepage, node => attr(node, 'href') === '/zh/explore/').length, 'Site directory must remain discoverable');
+console.log('Root chapter reader, all 81 chapter choices and legacy reader redirects passed.');

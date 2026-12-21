@@ -2,7 +2,9 @@
 
 以中文阅读《道德经》为主的静态网站，提供八十一章原文、译文、注释、拼音跟读与朗读。
 
-根首页 `/` 使用简体中文；原中文首页 `/zh/` 永久重定向（308）至 `/`，静态托管提供 HTML 跳转后备。英文首页保留在 `/en/`。语言切换、canonical、hreflang 和站点地图均使用 `https://dudaodejing.com`；章节地址保持不变。
+根首页 `/` 直接展示自选章节读经界面，原内容首页保留在 `/zh/explore/`；原中文首页 `/zh/` 永久重定向（308）至 `/`，静态托管提供 HTML 跳转后备。英文首页保留在 `/en/`。语言切换、canonical、hreflang 和站点地图均使用 `https://dudaodejing.com`；章节地址保持不变。
+
+Cloudflare Worker 将 HTTP 请求永久重定向（308）至 HTTPS，并与旧首页、尾斜杠规则合并为一次跳转，保留查询参数。静态托管时应在托管平台开启强制 HTTPS；Cloudflare 可使用 SSL/TLS → Edge Certificates → Always Use HTTPS。
 
 ## Local development
 
@@ -74,3 +76,17 @@ Cloudflare can prepend managed crawler blocks even when `public/robots.txt` allo
 ## Affiliate links
 
 Book purchase URLs live only in `src/data/books.ts`. Empty URLs are intentionally hidden. Add a real affiliate disclosure and verified merchant links before enabling them.
+
+## Chinese SEO and measurement
+
+The homepage declares one `WebSite` identity, 读道德经. Chinese pages use the same brand and direct canonical breadcrumb URLs. The chapter directory owns the full-text search intent, while pinyin, audio, print, comparison and book pages serve their specific tasks. See [the keyword and rollout plan](docs/seo-plan.md).
+
+`PUBLIC_GTM_ID` defaults to `GTM-P7B6J4VL`. The shared component installs the supplied asynchronous GTM snippet on normal pages and both standalone audio pages. With GTM enabled, the old standalone GA loader is suppressed. Set `PUBLIC_GTM_ID=` explicitly to disable GTM; GA retains its previous English-page fallback. Container tags and publication must be checked in Tag Manager / Tag Assistant after deployment; installing the container alone does not establish that GA4 events are being recorded.
+
+The SEO audit also checks the site's structured identity, canonical breadcrumb destinations, asynchronous GTM loading and simultaneous GA/GTM loaders.
+
+## Chapter reader
+
+`/` provides the Chinese chapter-reader homepage (the former `/zh/reader/` URL permanently redirects to `/` while retaining query parameters; browsers carry chapter fragments across the redirect). `/zh/explore/` retains the previous content homepage as a site directory. The reading workspace comes with an 81-chapter sidebar, sentence playback, contextual pinyin, simplified/traditional text, chapter-level modern Chinese translation, adjustable type and speed, single-chapter stop, looping and continuous play. It reuses the existing MP3 and subtitle-derived timing. Translation is shown for the whole chapter rather than claiming sentence-by-sentence alignment between different editions.
+
+Chapter links use `#chapter-N`; an explicit link overrides a different saved chapter. Reloading the same chapter restores its saved offset without autoplay. Preferences and progress are stored locally under `dudaodejing-chapter-reader-v1`; denied or full storage does not prevent reading. Without JavaScript all 81 chapters remain readable and the native audio control plays the full recording. `npm run check:reader` verifies complete source text, character/pinyin alignment and audio boundaries for all 81 chapters, and runs as part of `check:data` / build.

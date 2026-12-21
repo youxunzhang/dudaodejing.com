@@ -2,19 +2,22 @@
 import { readFile } from 'node:fs/promises';
 import * as OpenCC from 'opencc-js';
 import { SITE } from '../../config';
+import GoogleTagManager from '../../components/GoogleTagManager.astro';
 import { readerTexts } from '../../data/reader-texts';
 import { buildLiveReading } from '../../data/live-reading';
 import '../../styles/live-reading.css';
 const reading=buildLiveReading(readerTexts,await readFile(new URL('../../../public/audio/daodejing-xiaoxiao.srt',import.meta.url),'utf8'));
 const simplify=OpenCC.Converter({from:'t',to:'cn'});
 const data={...reading,simplified:reading.segments.map(segment=>simplify(segment.text))};
-const title='道德经直播循环朗读｜81章大字同步播放 · 读道';
+const title='道德经直播循环朗读｜81章大字同步播放 · 读道德经';
 const description='专为手机拍摄电脑直播设计的道德经循环朗读页面：81章连续循环、同步大字经文、竖屏取景、横屏全屏、简繁切换与字号调节。';
 const canonical=`${SITE.url}/zh/live/`;
 ---
 <!doctype html>
 <html lang="zh-CN">
   <head>
+    <GoogleTagManager />
+    <meta property="og:site_name" content={SITE.name} /><meta property="og:locale" content="zh_CN" />
     <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>{title}</title><meta name="description" content={description} />
     <link rel="canonical" href={canonical} /><link rel="icon" href="/favicon.svg" type="image/svg+xml" />

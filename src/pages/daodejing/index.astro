@@ -1,6 +1,8 @@
 ---
 import { SITE } from '../../config';
+import { chineseBreadcrumbSchema } from '../../data/seo-structured-data';
 import AdSense from '../../components/AdSense.astro';
+import GoogleTagManager from '../../components/GoogleTagManager.astro';
 import { readerTexts } from '../../data/reader-texts';
 import '../../styles/global.css';
 
@@ -23,12 +25,13 @@ const chapters = readerTexts.map((text, index) => {
   return { number: index + 1, text, segments };
 });
 
-const title = '道德经原文全文朗读｜五千言逐句跟读 · 读道';
+const title = '道德经原文全文朗读｜五千言逐句跟读 · 读道德经';
 const description = '《道德经》王弼通行本八十一章全文，支持连续朗读、逐句高亮、点击跟读和断点续听。用约三十分钟，安静地听完五千言。';
 const canonical = new URL('/daodejing/', SITE.url);
 const socialImage = new URL('/og-daodejing.png', SITE.url);
 const totalCharacters = readerTexts.join('').replace(/[，。；！？、：；\s]/g, '').length;
 const jsonLd = [
+  chineseBreadcrumbSchema('/daodejing/'),
   {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -36,6 +39,7 @@ const jsonLd = [
     description,
     url: canonical.href,
     inLanguage: 'zh-CN',
+    isPartOf: { '@id': `${SITE.url}/#website` },
     mainEntity: { '@id': `${canonical.href}#book` },
   },
   {
@@ -65,14 +69,16 @@ const jsonLd = [
 <!doctype html>
 <html lang="zh-CN">
   <head>
+    <GoogleTagManager />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:locale" content="zh_CN" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="读道" />
+    <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -91,7 +97,7 @@ const jsonLd = [
     <a class="skip-link" href="#text">跳到经文</a>
 
     <header class="reader-header">
-      <a class="reader-brand" href="/" aria-label="返回读道中文首页"><span>道</span><b>读道</b></a>
+      <a class="reader-brand" href="/" aria-label="返回读道德经中文首页"><span>道</span><b>读道德经</b></a>
       <nav aria-label="本页导航">
         <a href="/zh/live/">直播循环朗读 ↗</a>
         <a href="#directory">八十一章</a>
@@ -192,7 +198,7 @@ const jsonLd = [
     </main>
 
     <footer class="reader-footer">
-      <a class="reader-brand" href="/"><span>道</span><b>读道</b></a>
+      <a class="reader-brand" href="/"><span>道</span><b>读道德经</b></a>
       <p>经典不必畏读，从听懂第一句开始。</p>
     </footer>
 

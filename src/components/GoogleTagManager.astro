@@ -1,0 +1,11 @@
+---
+import { SITE } from '../config';
+---
+{SITE.gtmId && <>
+  <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${SITE.gtmId}`}></script>
+  <script is:inline>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+</>}

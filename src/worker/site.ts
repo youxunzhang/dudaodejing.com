@@ -53,13 +53,16 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     let shouldRedirect = false;
+    if (url.protocol === 'http:') {
+      url.protocol = 'https:';
+      shouldRedirect = true;
+    }
     if (url.pathname.endsWith('/index.html')) {
       url.pathname = url.pathname.slice(0, -'index.html'.length);
       shouldRedirect = true;
     }
- 
-    
-    if (url.pathname === '/zh' || url.pathname === '/zh/') {
+
+    if (['/zh', '/zh/', '/zh/reader', '/zh/reader/'].includes(url.pathname)) {
       url.pathname = '/';
       shouldRedirect = true;
     }

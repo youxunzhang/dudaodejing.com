@@ -5,12 +5,12 @@ import { chineseChapterTags } from '../../data/tao-chapter-tags';
 import { SITE } from '../../config';
 const questions = categories.flatMap(category => category.questions);
 const quoteFor = (chapter: number) => chineseChapterTags.find(item => item.number === chapter)!.quote;
-const title = '道德经百问百答｜100个生活场景问题与解读 · 读道';
+const title = '道德经百问百答｜100个生活场景问题与解读 · 读道德经';
 const description = '道德经百问百答：从情绪内耗、人际边界、工作协作、家庭陪伴到欲望取舍，整理100个生活与读经问题，附经文摘句、现代解读、行动建议和原章链接。';
 const url = `${SITE.url}/zh/questions/`;
 const jsonLd = [
   {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
-    {'@type':'ListItem',position:1,name:'中文首页',item:`${SITE.url}/zh/`},
+    {'@type':'ListItem',position:1,name:'中文首页',item:`${SITE.url}/`},
     {'@type':'ListItem',position:2,name:'道德经百问百答',item:url},
   ]},
   {'@context':'https://schema.org','@type':'FAQPage',inLanguage:'zh-CN',url,mainEntity:questions.map(item=>({

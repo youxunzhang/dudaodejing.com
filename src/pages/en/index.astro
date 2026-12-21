@@ -5,18 +5,13 @@ import RandomButton from '../../components/RandomButton.astro';
 import { chapters } from '../../data/chapters';
 import { topics } from '../../data/topics';
 import { books } from '../../data/books';
-import { SITE } from '../../config';
 import { dailyReadingIndex } from '../../data/daily-reading';
 const today = chapters[dailyReadingIndex()];
-const jsonLd = [
-  {'@context':'https://schema.org','@type':'WebSite',name:'ReadTao',alternateName:['Read Tao','读道'],url:SITE.url,description:SITE.description},
-  {'@context':'https://schema.org','@type':'Organization',name:'ReadTao',alternateName:'Read Tao',url:SITE.url,logo:`${SITE.url}/favicon.svg`}
-];
+
 ---
 <BaseLayout
-  title="ReadTao: Tao Te Ching in English & Chinese"
+  title="Tao Te Ching in English & Chinese | 读道德经"
   description="Read all 81 chapters of the Tao Te Ching in original Chinese and clear English, with simple explanations for modern life."
-  jsonLd={jsonLd}
 >
   <section class="hero"><div class="container hero-grid"><div class="hero-copy"><p class="eyebrow">Original Chinese · Clear English</p><h1>Read the<br /><em>Tao Te Ching</em></h1><p class="dek">81 short chapters. Ancient Chinese wisdom. Clear English reflections for modern life.</p><div class="button-row"><a class="button primary" href="/tao-te-ching/">Read all 81 chapters</a><RandomButton>Random Tao</RandomButton></div></div><details class="chapter-picker" open><summary><span><strong>Choose a chapter</strong><small>Browse all 81 chapters</small></span><span class="summary-icon" aria-hidden="true">↓</span></summary><div class="picker-body"><div class="picker-head"><div><p class="eyebrow">The complete text</p><h2>Choose a Chapter</h2></div><a href="/tao-te-ching/">Read all 81 chapters →</a></div><p class="picker-intro">Start anywhere. Read slowly.</p><ChapterGrid /></div></details></div></section>
   <section class="section today"><div class="reading"><p class="eyebrow">Today’s Tao · Chapter <span data-daily-field="number">{today.number}</span></p><h2>One chapter is enough for today.</h2><blockquote data-daily-field="english">{today.plainEnglish}</blockquote><div class="button-row"><a class="button" data-daily-link="full" href={`/tao-te-ching/${today.slug}/`}>Read today’s chapter →</a><a class="button" href="/daily-tao/">Daily reading &amp; reflection →</a></div></div></section>

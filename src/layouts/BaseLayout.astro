@@ -4,26 +4,31 @@ import Footer from '../components/Footer.astro';
 import PageActions from '../components/PageActions.astro';
 import SupportSection from '../components/SupportSection.astro';
 import AdSense from '../components/AdSense.astro';
+import GoogleTagManager from '../components/GoogleTagManager.astro';
 import { SITE } from '../config';
 import { localeAlternates, counterpartHref } from '../data/seo-locales';
+import { chineseBreadcrumbSchema } from '../data/seo-structured-data';
 import '../styles/global.css';
 
 interface AlternateLink { lang: string; href: string; }
 interface Props { title: string; description: string; image?: string; shareCard?: string; shareText?: string; type?: 'website' | 'article'; jsonLd?: object | object[]; lang?: string; alternates?: AlternateLink[]; robots?: string; }
-const { title, description, image = '/og-default.png', shareCard, shareText, type = 'website', jsonLd, lang = 'en', alternates = [], robots } = Astro.props;
+const { title, description, image, shareCard, shareText, type = 'website', jsonLd, lang = 'en', alternates = [], robots } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url);
-const imageUrl = new URL(shareCard || image, SITE.url);
+const isChinese = lang.toLowerCase().startsWith('zh');
+const imageUrl = new URL(shareCard || image || (isChinese ? '/og-daodejing.png' : '/og-default.png'), SITE.url);
 const schemas = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
 const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/en/';
-const isChinese = lang.toLowerCase().startsWith('zh');
 const localizedLinks = alternates.length ? alternates : localeAlternates(Astro.url.pathname);
-const pageSchema = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${canonical.href}#webpage`, name: title, description, url: canonical.href, inLanguage: lang };
+const pageSchema = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${canonical.href}#webpage`, name: title, description, url: canonical.href, inLanguage: lang, isPartOf: { '@id': `${SITE.url}/#website` } };
 const hasPageSchema = schemas.some((schema) => ['WebPage', 'CollectionPage'].includes((schema as Record<string, unknown>)['@type'] as string));
-const structuredData = hasPageSchema ? schemas : [pageSchema, ...schemas];
+const breadcrumb = isChinese && !schemas.some((schema) => (schema as Record<string, unknown>)['@type'] === 'BreadcrumbList')
+  ? chineseBreadcrumbSchema(Astro.url.pathname) : undefined;
+const structuredData = [...(hasPageSchema ? schemas : [pageSchema, ...schemas]), ...(breadcrumb ? [breadcrumb] : [])];
 ---
 <!doctype html>
 <html lang={lang}>
   <head>
+    <GoogleTagManager />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
@@ -46,8 +51,8 @@ const structuredData = hasPageSchema ? schemas : [pageSchema, ...schemas];
     <meta name="twitter:image:alt" content={title} />
     {SITE.googleVerification && <meta name="google-site-verification" content={SITE.googleVerification} />}
     {structuredData.map((schema) => <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />)}
-    {!isChinese && SITE.gaId && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.gaId}`}></script>}
-    {!isChinese && SITE.gaId && <script is:inline define:vars={{ gaId: SITE.gaId }}>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',gaId);</script>}
+    {!SITE.gtmId && !isChinese && SITE.gaId && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.gaId}`}></script>}
+    {!SITE.gtmId && !isChinese && SITE.gaId && <script is:inline define:vars={{ gaId: SITE.gaId }}>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',gaId);</script>}
     <AdSense />
   </head>
   <body>

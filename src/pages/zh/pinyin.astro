@@ -4,9 +4,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { pinyinChapters, buildPinyinTimeline } from '../../data/tao-pinyin';
 import { SITE } from '../../config';
 const timeline = buildPinyinTimeline(subtitles);
-const title = '道德经拼音版全文｜八十一章注音与普通话跟读｜读道';
+const title = '道德经拼音版全文｜八十一章注音与普通话跟读｜读道德经';
 const description = '《道德经》81章逐字带声调拼音，汉字与注音上下对照。支持选章、点句朗读、慢速跟读、单章循环和连续播放，从拼音开始读懂经文。';
-const jsonLd = { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: `${SITE.url}/zh/pinyin/`, inLanguage: 'zh-CN', isPartOf: { '@type': 'WebSite', name: '读道', url: SITE.url } };
+const jsonLd = { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: `${SITE.url}/zh/pinyin/`, inLanguage: 'zh-CN', isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url } };
 ---
 <BaseLayout title={title} description={description} lang="zh-CN" jsonLd={jsonLd}>
   <div class="pinyin-page" data-pinyin-reader>

@@ -54,16 +54,18 @@ async function targetExists(pathname) {
 
 const allFiles = await walk(distDir);
 const htmlFiles = allFiles.filter((file) => file.endsWith('.html'));
-const indexableFiles = htmlFiles.filter((file) => !file.endsWith(`${sep}404.html`) && pagePath(file) !== '/zh/');
+const indexableFiles = htmlFiles.filter((file) => !file.endsWith(`${sep}404.html`) && !['/zh/', '/zh/reader/'].includes(pagePath(file)));
 const titles = new Map();
 const descriptions = new Map();
 const canonicals = new Map();
+const schemaDocuments = new Map();
+const gtmContainers = new Map();
 
 for (const file of htmlFiles) {
   const html = await readFile(file, 'utf8');
   const route = pagePath(file);
-  if (route === '/zh/') {
-    if (!/<meta[^>]*http-equiv="refresh"/i.test(html)) errors.push('/zh/: missing static redirect fallback');
+  if (['/zh/', '/zh/reader/'].includes(route)) {
+    if (!/<meta[^>]*http-equiv="refresh"/i.test(html)) errors.push(`${route}: missing static redirect fallback`);
     continue;
   }
   const title = firstMatch(html, /<title>(.*?)<\/title>/is);
@@ -72,6 +74,15 @@ for (const file of htmlFiles) {
   const lang = firstMatch(html, /<html\s+lang="([^"]+)"/i);
   const h1Count = (html.match(/<h1(?:\s|>)/gi) || []).length;
   const doc = parse(html);
+  const gtmScripts = nodes(doc, (node) => node.tagName === 'script' && attr(node, 'src')?.startsWith('https://www.googletagmanager.com/gtm.js?'));
+  gtmContainers.set(route, gtmScripts.map(node => new URL(attr(node, 'src')).searchParams.get('id')));
+  if (gtmScripts.length > 1) errors.push(`${route}: duplicate GTM loader`);
+  if (gtmScripts.length) {
+    if (gtmScripts[0].parentNode?.tagName !== 'head') errors.push(`${route}: GTM loader must be in the head`);
+    if (attr(gtmScripts[0], 'async') === undefined) errors.push(`${route}: GTM must load asynchronously`);
+    if (/googletagmanager\.com\/gtag\/js/.test(html)) errors.push(`${route}: GTM and standalone GA must not both load`);
+    if (!html.includes("gtag('js', new Date())")) errors.push(`${route}: missing GTM dataLayer initialization`);
+  }
   const allIds = nodes(doc, (node) => attr(node, 'id')).map((node) => attr(node, 'id'));
   if (allIds.length !== new Set(allIds).size) errors.push(`${route}: duplicate element IDs`);
   pageData.set(route, {
@@ -127,11 +138,42 @@ for (const file of htmlFiles) {
 
   for (const match of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gis)) {
     try {
-      JSON.parse(match[1]);
+      const schema = JSON.parse(match[1]);
+      schemaDocuments.set(route, [...(schemaDocuments.get(route) || []), schema]);
     } catch {
       errors.push(`${route}: invalid JSON-LD`);
     }
   }
+}
+
+for (const [route, containers] of gtmContainers) {
+  if (JSON.stringify(containers) !== JSON.stringify(gtmContainers.get('/'))) {
+    errors.push(`${route}: GTM configuration differs from the homepage`);
+  }
+}
+
+for (const [route, schemas] of schemaDocuments) {
+  for (const schema of schemas) {
+    if (['WebPage', 'CollectionPage'].includes(schema['@type']) && schema.url !== pageData.get(route)?.canonical) {
+      errors.push(`${route}: structured page URL must match its canonical`);
+    }
+    if (schema['@type'] === 'WebSite' && (route !== '/' || schema.name !== '读道德经' || schema.url !== `${siteOrigin}/`)) {
+      errors.push(`${route}: conflicting website identity`);
+    }
+    if (schema['@type'] === 'BreadcrumbList') {
+      for (const [index, item] of schema.itemListElement.entries()) {
+        if (item.position !== index + 1) errors.push(`${route}: invalid breadcrumb order`);
+        if (!item.item) continue;
+        const url = new URL(item.item);
+        if (url.origin !== siteOrigin || !pageData.has(url.pathname) || pageData.get(url.pathname).canonical !== url.href) {
+          errors.push(`${route}: breadcrumb must point directly to an indexable canonical page: ${item.item}`);
+        }
+      }
+    }
+  }
+}
+if ((schemaDocuments.get('/') || []).filter(schema => schema['@type'] === 'WebSite').length !== 1) {
+  errors.push('/: expected one WebSite schema for the Chinese brand');
 }
 
 let localizedPageCount = 0;

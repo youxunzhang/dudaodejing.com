@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { classicGroups } from '../../data/daoist-classics';
 import { SITE } from '../../config';
-const title='道家与道教经典文库｜道德经、庄子、清静经等阅读入口 · 读道';
+const title='道家与道教经典文库｜道德经、庄子、清静经等阅读入口 · 读道德经';
 const description='从《道德经》《庄子》《列子》到《清静经》《阴符经》，按老庄思想、清静修养与劝善日用分类浏览九部典籍，提供站内阅读听读或维基文库原文入口。';
 ---
 <BaseLayout title={title} description={description} lang="zh-CN" jsonLd={{'@context':'https://schema.org','@type':'CollectionPage',name:title,description,url:`${SITE.url}/zh/classics/`,inLanguage:'zh-CN',mainEntity:{'@type':'ItemList',numberOfItems:classicGroups.flatMap(g=>g.books).length,itemListElement:classicGroups.flatMap(g=>g.books).map((book,index)=>({'@type':'ListItem',position:index+1,name:book.title,url:book.local?`${SITE.url}${book.href}`:book.href}))}}}>
