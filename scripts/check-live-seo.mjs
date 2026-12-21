@@ -39,6 +39,20 @@ const results = await Promise.allSettled(samples.map(async (path) => {
 }));
 for (const result of results) if (result.status === 'rejected') failures.push(result.reason.message);
 
+// A browser viewport test cannot catch an edge server ignoring byte ranges.
+// Probe the actual MP3 response used by mobile media engines before sign-off.
+for (const [start, end] of [[0, 1], [6_000_000, 6_001_023]]) {
+  const response = await fetch(`${origin}/audio/daodejing-xiaoxiao.mp3`, { headers: { Range: `bytes=${start}-${end}` } });
+  if (response.status !== 206) {
+    await response.body?.cancel();
+    failures.push(`Audio bytes=${start}-${end}: expected 206, got ${response.status}; chapter seeking is unreliable`);
+    continue;
+  }
+  if (!response.headers.get('content-range')?.startsWith(`bytes ${start}-${end}/`) || (await response.arrayBuffer()).byteLength !== end - start + 1) {
+    failures.push(`Audio bytes=${start}-${end}: incorrect range headers or byte count`);
+  } else console.log(`OK audio bytes=${start}-${end}: HTTP 206 and correct byte count`);
+}
+
 const httpResponse = await fetch('http://dudaodejing.com/', { redirect: 'manual' });
 if (![301, 308].includes(httpResponse.status) || httpResponse.headers.get('location') !== `${origin}/`) {
   failures.push('HTTP homepage must permanently redirect to HTTPS');

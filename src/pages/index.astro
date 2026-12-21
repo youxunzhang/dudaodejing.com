@@ -71,7 +71,7 @@ const jsonLd = [websiteSchema,
             <div class="chapter-progress"><span data-elapsed>0:00</span><input type="range" data-progress min="0" max="1" step="0.05" value="0" aria-label="本章朗读进度" /><span data-duration>0:00</span></div>
             <div class="reading-tools"><button class="text-button" data-toggle-pinyin aria-pressed="true" title="显示或隐藏拼音">拼<span class="sr-only">音开关</span></button><button class="text-button" data-toggle-translation aria-pressed="true" title="显示或隐藏译文">译<span class="sr-only">文开关</span></button><details class="reader-settings"><summary class="icon-button" aria-label="阅读设置" title="阅读设置"><ReaderIcon name="settings" /></summary><div class="settings-panel"><strong>按你的节奏读</strong><label>经文字号 <input type="range" data-font-size min="24" max="56" step="2" value="34" aria-label="经文字号" /></label><label>文字<select data-script aria-label="文字简繁"><option value="simplified">简体中文</option><option value="traditional">繁體中文</option></select></label><label>播放方式<select data-mode aria-label="播放方式"><option value="single">本章读完停止</option><option value="loop">单章循环</option><option value="continuous">连续播放八十一章</option></select></label><label class="follow-setting"><input type="checkbox" data-follow checked /> 自动跟随正在朗读的经文</label></div></details></div>
           </div>
-          <audio data-reader-audio preload="none" src="/audio/daodejing-xiaoxiao.mp3" aria-label="道德经普通话朗读" controls></audio>
+          <audio data-reader-audio preload="metadata" playsinline src="/audio/daodejing-xiaoxiao.mp3" aria-label="道德经普通话朗读" controls></audio>
           <noscript><p>未启用 JavaScript，可阅读全部八十一章，并使用音频控件播放全文。选章、单章播放和阅读设置需启用 JavaScript。</p></noscript>
         </div>
       </main>

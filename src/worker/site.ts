@@ -1,6 +1,7 @@
 import { chapters } from '../data/chapters';
 import { chapterReadingGuides } from '../data/chapter-reading-guides';
 import { dailyReadingIndex, dailyReadingDate, dailyReadingDateKey, nextDailyReadingChange } from '../data/daily-reading';
+import { serveAudio } from './audio-range';
 
 interface Element {
   getAttribute(name: string): string | null;
@@ -72,6 +73,10 @@ export default {
       url.pathname += '/'; shouldRedirect = true;
     }
     if (shouldRedirect) return Response.redirect(url.toString(), 308);
+
+    if (url.pathname.startsWith('/audio/') && url.pathname.endsWith('.mp3') && ['GET', 'HEAD'].includes(request.method)) {
+      return serveAudio(request, env.ASSETS);
+    }
 
     const daily = (url.pathname === '/en/' || url.pathname === '/daily-tao/') && ['GET', 'HEAD'].includes(request.method);
     if (!daily) return env.ASSETS.fetch(request);

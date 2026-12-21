@@ -1,3 +1,5 @@
+import { AudioSeekGate } from './audio-seek-gate';
+
 interface ReaderTimeline {
   chapters: { number: number; start: number; end: number }[];
   segments: { chapter: number; start: number }[];
@@ -41,10 +43,18 @@ if (root) {
   let chapterNumber = 1;
   let activeLine: HTMLButtonElement | undefined;
   let desiredTime = 0;
-  let pendingSeek: number | undefined;
   let generation = 0;
   let boundaryTimer: ReturnType<typeof setTimeout> | undefined;
   let lastSaved = 0;
+  const seekGate = new AudioSeekGate(audio, () => {
+    if (!audio.paused) {
+      status.textContent = `正在朗读${chapterElements[chapterNumber - 1].querySelector('h2')!.textContent} · ${speed.value}×`;
+      updatePlayState(); scheduleBoundary();
+    }
+  }, () => {
+    stop();
+    status.textContent = '所选章节暂时无法定位，请检查网络后再次点击播放。';
+  });
   let saved: Partial<SavedReading> = {};
   try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch { /* Reading also works without storage. */ }
   const validChapter = (number: number) => Number.isInteger(number) && number >= 1 && number <= 81;
@@ -88,10 +98,10 @@ if (root) {
     root!.querySelector<HTMLElement>('[data-pause-icon]')!.hidden = audio.paused;
     play.setAttribute('aria-label', audio.paused ? '播放本章' : '暂停朗读');
   }
-  function stop() { generation++; clearTimeout(boundaryTimer); audio.pause(); updatePlayState(); }
+  function stop() { generation++; clearTimeout(boundaryTimer); audio.pause(); seekGate.cancel(); updatePlayState(); }
   function seek(time: number) {
-    desiredTime = time; pendingSeek = time;
-    try { audio.currentTime = time; if (audio.readyState >= 1) pendingSeek = undefined; } catch { /* Applied after metadata loads. */ }
+    desiredTime = time;
+    seekGate.seek(time);
     updateProgress(time); highlight(time);
   }
   function updateView(number: number, writeHistory = false) {
@@ -134,14 +144,14 @@ if (root) {
     try {
       await audio.play();
       if (ticket !== generation) return;
-      status.textContent = `正在朗读${chapterElements[chapterNumber - 1].querySelector('h2')!.textContent} · ${speed.value}×`;
+      status.textContent = seekGate.pending ? '正在定位所选章节…' : `正在朗读${chapterElements[chapterNumber - 1].querySelector('h2')!.textContent} · ${speed.value}×`;
       updatePlayState(); scheduleBoundary();
     } catch {
-      if (ticket === generation) { status.textContent = '暂时无法播放，请检查网络后再次点击。经文仍可阅读。'; updatePlayState(); }
+      if (ticket === generation) { stop(); status.textContent = '暂时无法播放，请检查网络后再次点击。经文仍可阅读。'; }
     }
   }
   function handleBoundary() {
-    if (audio.paused) return;
+    if (audio.paused || seekGate.pending) return;
     if (audio.currentTime < chapter().end - .015) { scheduleBoundary(); return; }
     if (mode.value === 'loop') { void playAt(chapter().start); return; }
     if (mode.value === 'continuous' && chapterNumber < 81) {
@@ -154,10 +164,10 @@ if (root) {
   }
   function scheduleBoundary() {
     clearTimeout(boundaryTimer);
-    if (!audio.paused) boundaryTimer = setTimeout(handleBoundary, Math.max(15, (chapter().end - audio.currentTime) * 1000 / audio.playbackRate));
+    if (!audio.paused && !seekGate.pending) boundaryTimer = setTimeout(handleBoundary, Math.max(15, (chapter().end - audio.currentTime) * 1000 / audio.playbackRate));
   }
   play.addEventListener('click', () => {
-    if (!audio.paused) { desiredTime = audio.currentTime; stop(); save(); status.textContent = '已暂停，再次点击播放可继续。'; return; }
+    if (!audio.paused) { if (!seekGate.pending) desiredTime = audio.currentTime; stop(); save(); status.textContent = '已暂停，再次点击播放可继续。'; return; }
     const time = desiredTime < chapter().start || desiredTime >= chapter().end - .1 ? chapter().start : desiredTime;
     void playAt(time);
   });
@@ -224,27 +234,28 @@ if (root) {
     }
   });
   mobile.addEventListener('change', closeMenu);
-  audio.addEventListener('loadedmetadata', () => { if (pendingSeek !== undefined) { audio.currentTime = pendingSeek; pendingSeek = undefined; } });
   audio.addEventListener('play', updatePlayState);
   audio.addEventListener('pause', () => { clearTimeout(boundaryTimer); updatePlayState(); });
   audio.addEventListener('seeked', scheduleBoundary);
   audio.addEventListener('ratechange', scheduleBoundary);
   audio.addEventListener('waiting', () => { if (!audio.paused) status.textContent = '正在缓冲朗读…'; });
-  audio.addEventListener('playing', () => { status.textContent = `正在朗读${chapterElements[chapterNumber - 1].querySelector('h2')!.textContent} · ${speed.value}×`; scheduleBoundary(); });
+  audio.addEventListener('playing', () => { status.textContent = seekGate.pending ? '正在定位所选章节…' : `正在朗读${chapterElements[chapterNumber - 1].querySelector('h2')!.textContent} · ${speed.value}×`; scheduleBoundary(); });
   audio.addEventListener('timeupdate', () => {
-    if (audio.paused || pendingSeek !== undefined || audio.seeking) return;
+    if (audio.paused || seekGate.pending || audio.seeking) return;
+    if (audio.currentTime < chapter().start - .15) { seek(desiredTime); status.textContent = '正在重新定位所选章节…'; return; }
     if (audio.currentTime >= chapter().end - .015) { handleBoundary(); return; }
     desiredTime = audio.currentTime; updateProgress(); highlight(desiredTime, true);
     if (Date.now() - lastSaved > 1000) { save(); lastSaved = Date.now(); }
   });
   audio.addEventListener('ended', () => {
+    if (seekGate.pending) return;
     if (mode.value === 'loop') void playAt(chapter().start);
     else { desiredTime = chapter().end; stop(); updateProgress(); save(); status.textContent = '朗读完成，可以再次播放或选择章节。'; }
   });
   audio.addEventListener('error', () => { stop(); status.textContent = '音频加载失败，请检查网络后重试。经文和译文仍可阅读。'; });
   window.addEventListener('popstate', () => selectChapter(parseHash() ?? 1, 0, false));
   window.addEventListener('hashchange', () => { const number = parseHash(); if (number && number !== chapterNumber) selectChapter(number, 0, false); });
-  window.addEventListener('pagehide', () => { if (!audio.paused) desiredTime = audio.currentTime; stop(); save(); });
+  window.addEventListener('pagehide', () => { if (!audio.paused && !seekGate.pending) desiredTime = audio.currentTime; stop(); save(); });
 
   // Apply preferences without starting audio. An explicit chapter link takes
   // priority over a different saved chapter. Reloading the same chapter keeps
