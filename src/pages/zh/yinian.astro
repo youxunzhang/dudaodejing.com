@@ -2,11 +2,13 @@
 import GoogleTagManager from '../../components/GoogleTagManager.astro';
 import { SITE } from '../../config';
 import { storybook } from '../../data/yinian';
+import { buildNarration } from '../../data/yinian-narration';
 import source from '../../data/yinian-stories.txt?raw';
 import subtitles from '../../../public/audio/daodejing-xiaoxiao.srt?raw';
 import '../../styles/yinian.css';
 
 const book = storybook(source, subtitles);
+const narration = buildNarration(book.levels).urls;
 const title = '一念之间｜道德经亲子故事游戏 · 八十一境';
 const description = '和冰雪公主、青衣道童与小白鹿一起走进《道德经》。任选81关，通过古今两次选择体验不同结局，听读原文，收集水墨印章。';
 const canonical = new URL('/zh/yinian/', SITE.url).href;
@@ -65,9 +67,11 @@ const canonical = new URL('/zh/yinian/', SITE.url).href;
     </div>
   </main>
   <dialog id="drawer" aria-labelledby="drawer-title"></dialog>
+  <audio id="narration" preload="none" playsinline></audio>
   <audio id="reading" preload="none" playsinline src="/audio/daodejing-xiaoxiao.mp3"></audio>
   <div id="message" role="status"></div>
   <script id="book" type="application/json" is:inline set:html={JSON.stringify(book).replace(/</g, '\\u003c')} />
+  <script id="narration-tracks" type="application/json" is:inline set:html={JSON.stringify(narration)} />
   <script>import '../../scripts/yinian';</script>
 </body>
 </html>

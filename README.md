@@ -28,6 +28,8 @@ Production's daily reading is updated by the bundled Cloudflare Worker on each r
 
 The public `dudaodejing.com` domain is deployed by Cloudflare Workers Builds from GitHub `main`. Use `npm run build` then `npx wrangler deploy`; the tracked `wrangler.jsonc` selects the existing `dudaodejing-com` Worker, `dist/server/index.js`, and static assets in `dist/`. Keep this configuration so Wrangler does not automatically add an Astro server adapter or change the build output. The separate Sites deployment does not update this public domain. Verify the Cloudflare check and the public homepage/new routes after pushing; a successful Git push or local build alone does not mean the public website is updated.
 
+The narration button in 一念之间 plays static Mandarin MP3s. After editing `src/data/yinian-stories.txt`, run `py scripts/generate-yinian-audio.py` with `edge-tts==7.4.2` installed and commit the new clips in `src/assets/yinian-voice/`. The build assembles these clips into tracks for each story path. Publishing uses the checked-in clips and does not call the speech provider.
+
 ## Content and configuration
 
 - Chapters: `src/data/chapters.ts` (all 81 routes are generated from this one source)

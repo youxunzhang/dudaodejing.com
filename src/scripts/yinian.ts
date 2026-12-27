@@ -4,6 +4,7 @@ import { AudioSeekGate } from './audio-seek-gate';
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const { levels, dictionary, exceptions }: Storybook = JSON.parse(get('book').textContent!);
+const narrationTracks: Record<string, string> = JSON.parse(get('narration-tracks').textContent!);
 type Role = 'boy' | 'girl';
 type Progress = {
   role?: Role;
@@ -16,6 +17,7 @@ const storageKey = 'yinian-v1';
 const roleNames = { girl: '冰雪公主', boy: '青衣道童' };
 const game = get('game'), scene = get('scene'), back = get('back');
 const voice = get('voice'), phonetic = get('phonetic');
+const narrationAudio = get<HTMLAudioElement>('narration');
 const reading = get<HTMLAudioElement>('reading'), drawer = get<HTMLDialogElement>('drawer');
 const positions = [0, 1, 2, 5, 4, 3, 6, 7, 8];
 const letters = ['甲', '乙', '丙'];
@@ -53,21 +55,23 @@ let current = levels[progress.last - 1];
 let page = Math.floor((progress.last - 1) / 9);
 let role = progress.role || 'girl';
 let previous = 'home';
-let narration = '';
+let narrationView = 'home';
 let first = 0;
 let audioEnd = 0;
 let playId = 0;
 let boundary = 0;
-let speaking: SpeechSynthesisUtterance | undefined;
+let narrationPlaying = false;
 let returnTo = '';
 
 function stopSound() {
-  if (speaking) {
-    speaking = undefined;
-    window.speechSynthesis.cancel();
+  playId++;
+  narrationPlaying = false;
+  if (narrationAudio.hasAttribute('src')) {
+    narrationAudio.pause();
+    narrationAudio.removeAttribute('src');
+    narrationAudio.load();
   }
   voice.setAttribute('aria-pressed', 'false');
-  playId++;
   window.clearTimeout(boundary);
   reading.pause();
   gate.cancel();
@@ -75,20 +79,33 @@ function stopSound() {
   const btn = document.querySelector('[data-action="listen"]');
   if (btn) btn.textContent = '听本章';
 }
-voice.onclick = () => {
-  const wasSpeaking = !!speaking;
+function narrationError() {
+  stopSound();
+  message('故事音频暂时无法播放，请检查网络后重试。');
+}
+narrationAudio.onended = () => {
+  if (narrationPlaying && narrationAudio.ended) stopSound();
+};
+narrationAudio.onerror = () => {
+  if (narrationPlaying && narrationAudio.error) narrationError();
+};
+voice.onclick = async () => {
+  const wasSpeaking = narrationPlaying;
   stopSound();
   if (wasSpeaking) return;
-  const unavailable = () => message('这台设备暂时无法朗读故事，可以打开拼音。');
-  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return unavailable();
-  const utterance = new SpeechSynthesisUtterance(narration);
-  utterance.lang = 'zh-CN';
-  utterance.rate = 0.9;
-  utterance.onend = () => { if (speaking === utterance) stopSound(); };
-  utterance.onerror = () => { if (speaking === utterance) { stopSound(); unavailable(); } };
-  speaking = utterance;
+  const url = narrationTracks[narrationView];
+  if (!url) return narrationError();
+  const request = playId;
+  narrationPlaying = true;
   voice.setAttribute('aria-pressed', 'true');
-  window.speechSynthesis.speak(utterance);
+  // Astro's dev router applies trailingSlash to endpoints. Production serves MP3 files.
+  narrationAudio.src = import.meta.env.DEV ? url + '/' : url;
+  try {
+    // Start directly from the user's click so mobile browsers allow playback.
+    await narrationAudio.play();
+  } catch {
+    if (request === playId) narrationError();
+  }
 };
 function audioError() {
   stopSound();
@@ -103,7 +120,9 @@ function checkBoundary() {
 }
 const gate = new AudioSeekGate(reading, checkBoundary, audioError);
 reading.ontimeupdate = checkBoundary;
-reading.onended = stopSound;
+reading.onended = () => {
+  if (audioEnd && reading.ended) stopSound();
+};
 async function listen(btn: HTMLElement) {
   const wasPlaying = !!audioEnd;
   stopSound();
@@ -145,7 +164,6 @@ phonetic.onclick = () => { progress.pinyin = !progress.pinyin; syncPinyin(); sav
 
 function choose() {
   previous = returnTo || 'home';
-  narration = '你想扮演谁？青衣道童，还是冰雪公主？选好以后，点击开启旅程。';
   scene.innerHTML = `<form id="characters">
     <header><h2>选择角色</h2><p class="rule">你想扮演谁？</p></header>
     <div class="people">${(['boy','girl'] as const).map(value =>
@@ -168,7 +186,6 @@ function choose() {
 function map() {
   previous = 'home';
   const firstNumber = page * 9 + 1;
-  narration = `八十一境，任选一关，听个故事。这里是第${firstNumber}关到第${firstNumber + 8}关。`;
   scene.innerHTML = `<div id="valley">
     <header><h2>八十一境</h2><p class="rule">任选一关，听个故事</p></header>
     <div class="map-bar">
@@ -238,7 +255,6 @@ function story(modern: boolean) {
   const echo = modern ? acts[0].choices[first].outcome : '';
   previous = modern ? 'story-' + n : mapOf(n);
   const era = modern ? '两千年后' : '很久以前';
-  narration = friend([title, echo, era, question, '你会怎么做？', ...choices.map((c,i)=>letters[i]+'，'+c.answer)].join('。'));
   scene.innerHTML = `<article class="episode">
     <header><p>第${label}境 · ${era}</p><h2>${title}</h2></header>
     ${painting(art,modern)}
@@ -255,7 +271,6 @@ function ending(pair: string) {
   const { n, label, title, acts, art, lesson, quote, sounds, stamp } = current;
   const [past, now] = acts.map((act,i) => act.choices[+pair[i]].outcome);
   previous = mapOf(n);
-  narration = friend([past, now, lesson, '道德经第' + label + '章', quote].join('。'));
   scene.innerHTML = `<article class="episode ending">
     <header><p>第${label}境 · ${title}</p><h2>${stamp}</h2></header>
     ${painting(art,true)}
@@ -288,6 +303,12 @@ function render() {
     view = 'choose';
   }
   const playing = ['story', 'now', 'end'].includes(view);
+  if (playing) {
+    narrationView = `${view}-${current.n}-${role}`;
+    if (view !== 'story') narrationView += '-' + match![3];
+  } else {
+    narrationView = view === 'map' ? 'map-' + area![1] : view;
+  }
   const cover = view === 'home';
   get('cover').hidden = !cover;
   back.hidden = cover;
@@ -300,7 +321,6 @@ function render() {
     get('change').hidden = !progress.role;
     get('begin').textContent = progress.role ? '继续问道' : '开始问道';
     get('begin').dataset.go = progress.role ? mapOf(progress.last) : 'choose';
-    narration = '一念之间。八十一章，八十一境。和小白鹿一起，开始问道吧。';
   } else if (view === 'choose') choose();
   else if (view === 'map') { page = Number(area![1]) - 1; map(); }
   else {
