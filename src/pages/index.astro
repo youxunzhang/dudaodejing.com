@@ -9,12 +9,12 @@ import { localeAlternates } from '../data/seo-locales';
 import ReaderIcon from '../components/ReaderIcon.astro';
 import '../styles/chapter-reader.css';
 const { chapters, timeline } = buildChapterReader(subtitles);
-const title = '读道德经｜81章自选阅读、拼音与全文朗读';
-const description = '自由选择《道德经》八十一章，阅读简体或繁体大字原文、带声调拼音与白话译文。支持点句听读、单章循环、调速、字号调整和记住上次阅读位置。';
+const title = '读道德经｜老子《道德经》81章在线阅读与跟读';
+const description = '在线读老子《道德经》，八十一章可以任选。对照原文、逐字拼音和白话译文，点句听普通话朗读。支持简繁切换、调速、单章循环和续读。';
 const canonical = new URL('/', SITE.url).href;
-const jsonLd = [websiteSchema,
+const jsonLd = [
+  websiteSchema,
   { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: canonical, inLanguage: 'zh-CN', isPartOf: { '@id': `${SITE.url}/#website` } },
-
 ];
 ---
 <!doctype html>
@@ -29,7 +29,12 @@ const jsonLd = [websiteSchema,
     {localeAlternates('/').map(link => <link rel="alternate" hreflang={link.lang} href={new URL(link.href, SITE.url)} />)}<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" /><meta property="og:site_name" content={SITE.name} /><meta property="og:locale" content="zh_CN" />
     <meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
-    <meta property="og:image" content={`${SITE.url}/og-daodejing.png`} /><meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image" content={`${SITE.url}/og-daodejing.png`} />
+    <meta property="og:image:alt" content="读道德经" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${SITE.url}/og-daodejing.png`} />
     {jsonLd.map(schema => <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />)}
     {SITE.googleVerification && <meta name="google-site-verification" content={SITE.googleVerification} />}
   </head>
@@ -43,18 +48,30 @@ const jsonLd = [websiteSchema,
           {chapters.map(chapter => <a href={`#chapter-${chapter.number}`} data-chapter-link={chapter.number} data-search-text={`${chapter.number} ${chapter.label} ${chapter.text}`} aria-current={chapter.number === 1 ? 'page' : undefined}><span class="chapter-number">{String(chapter.number).padStart(2, '0')}</span><span class="chapter-link-copy"><strong>{chapter.title}</strong><small>{chapter.label} · {chapter.number <= 37 ? '道经' : '德经'}</small></span><span class="chapter-dot" aria-hidden="true"></span></a>)}
           <p class="no-results" data-no-results hidden>没有找到对应章节，试试章数或其他经文。</p>
         </nav>
-        <div class="sidebar-bottom"><a href="/zh/explore/">网站导航</a><a class="language-link" href="/en/" hreflang="en">English</a></div>
+        <nav class="sidebar-bottom reader-site-links" aria-label="道德经阅读工具">
+          <a href="/zh/daodejing/">全文与注释</a>
+          <a href="/zh/pinyin/">拼音跟读</a>
+          <a href="/daodejing/">全文朗读</a>
+          <a href="/zh/yinian/" class="story-link">一念之间</a>
+          <a href="/zh/explore/">网站导航</a>
+          <a class="language-link" href="/en/" hreflang="en">English</a>
+        </nav>
       </aside>
       <button class="directory-backdrop" data-close-directory aria-label="关闭目录遮罩" tabindex="-1"></button>
       <main class="reader-workspace" id="reading-pane" tabindex="-1">
-        <header class="reader-topbar"><div class="topbar-title"><button class="icon-button open-directory" data-open-directory aria-label="打开章节目录" aria-controls="reader-directory" aria-expanded="false"><ReaderIcon name="menu" /></button><h1>读道德经 <span>自选章节阅读</span></h1></div><div class="topbar-actions"><button class="chapter-picker-open" data-open-chapter-picker aria-label="选章节" aria-haspopup="dialog" aria-controls="quick-chapter-picker" disabled>选章节 <span class="current-chapter-number" data-current-chapter-number>1</span><span aria-hidden="true">⌄</span></button><a class="reading-mode-link" data-notes-link href="/zh/daodejing/1/">查看注释与古注 ↗</a></div></header>
+        <header class="reader-topbar"><div class="topbar-title"><button class="icon-button open-directory" data-open-directory aria-label="打开章节目录" aria-controls="reader-directory" aria-expanded="false"><ReaderIcon name="menu" /></button><h1>读道德经 <span>自选章节阅读</span></h1></div><div class="topbar-actions"><a class="story-link" href="/zh/yinian/" aria-label="一念之间，亲子故事游戏">一念之间</a><button class="chapter-picker-open" data-open-chapter-picker aria-label="选章节" aria-haspopup="dialog" aria-controls="quick-chapter-picker" disabled>选章节 <span class="current-chapter-number" data-current-chapter-number>1</span><span aria-hidden="true">⌄</span></button><a class="reading-mode-link" data-notes-link href="/zh/daodejing/1/">查看注释与古注 ↗</a></div></header>
         <div class="reader-scroll" data-reader-scroll>
           {chapters.map(chapter => <article class="reader-chapter" id={`chapter-${chapter.number}`} data-reader-chapter={chapter.number} aria-labelledby={`reader-heading-${chapter.number}`}>
             <header class="chapter-intro"><p class="reader-eyebrow">{chapter.number <= 37 ? '道经' : '德经'} · 八十一章之 {String(chapter.number).padStart(2, '0')}</p><h2 id={`reader-heading-${chapter.number}`}>{chapter.label}</h2><p class="chapter-subtitle">{chapter.title}<span>先读原文，再慢慢体会。</span></p></header>
             <div class="chapter-reading-grid">
               <section class="original-column" aria-label={`${chapter.label}原文与拼音`}>
                 {chapter.lines.map((line, index) => <button class="verse-line" data-first-segment={line.firstSegment} data-last-segment={line.lastSegment} aria-label={`听读${chapter.label}第${index + 1}句`}>
-                  {line.tokens.map(token => token.reading ? <ruby><span class="reader-glyph" data-simplified={token.simplified} data-traditional={token.character}>{token.simplified}</span><rp>（</rp><rt>{token.reading}</rt><rp>）</rp></ruby> : <span class="reader-punctuation reader-glyph" data-simplified={token.simplified} data-traditional={token.character}>{token.simplified}</span>)}
+                  {line.tokens.map(({ character, simplified, reading }) => {
+                    const traditional = character === simplified ? undefined : character;
+                    return reading ? (
+                      <ruby data-traditional={traditional}>{simplified}<rp>（</rp><rt lang="zh-Latn">{reading}</rt><rp>）</rp></ruby>
+                    ) : <span class="reader-punctuation" data-traditional={traditional}>{simplified}</span>;
+                  })}
                 </button>)}
               </section>
               <aside class="translation-column" aria-label={`${chapter.label}白话译文`}><p class="translation-label">白话译文 <span>帮助理解字句</span></p><p class="translation-text">{chapter.translation}</p><a href={`/zh/daodejing/${chapter.number}/#notes`}>对照词语注释 →</a></aside>

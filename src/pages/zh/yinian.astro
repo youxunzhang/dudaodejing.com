@@ -1,0 +1,73 @@
+---
+import GoogleTagManager from '../../components/GoogleTagManager.astro';
+import { SITE } from '../../config';
+import { storybook } from '../../data/yinian';
+import source from '../../data/yinian-stories.txt?raw';
+import subtitles from '../../../public/audio/daodejing-xiaoxiao.srt?raw';
+import '../../styles/yinian.css';
+
+const book = storybook(source, subtitles);
+const title = '一念之间｜道德经亲子故事游戏 · 八十一境';
+const description = '和冰雪公主、青衣道童与小白鹿一起走进《道德经》。任选81关，通过古今两次选择体验不同结局，听读原文，收集水墨印章。';
+const canonical = new URL('/zh/yinian/', SITE.url).href;
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#fbf3e6" />
+  <link rel="icon" href="/favicon.svg" />
+  <link rel="canonical" href={canonical} />
+  <link rel="preload" as="font" crossorigin href="/yinian/ink.woff2" type="font/woff2" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content={new URL('/yinian/wide.webp', SITE.url).href} />
+  <script type="application/ld+json" is:inline set:html={JSON.stringify({
+    '@context':'https://schema.org', '@type':'Game', name:'一念之间', description, url:canonical,
+    inLanguage:'zh-CN', typicalAgeRange:'7-', image:new URL('/yinian/wide.webp',SITE.url).href
+  })} />
+  <GoogleTagManager />
+</head>
+<body>
+  <main id="game" tabindex="-1">
+    <section id="cover" aria-label="游戏首页">
+      <picture>
+        <source media="(min-aspect-ratio: 11/10)" srcset="/yinian/wide.webp" />
+        <img fetchpriority="high" src="/yinian/artTitle.webp" alt="冰雪公主、青衣道童和小白鹿一起走过石桥" />
+      </picture>
+      <div class="cover-title">
+        <h1>一念之间<span aria-hidden="true">道</span></h1>
+        <p class="rule">八十一章 · 八十一境</p>
+      </div>
+      <div class="cover-actions">
+        <button class="primary" data-go="choose" id="begin">开始问道</button>
+        <div class="small-links">
+          <button data-go="choose" id="change" hidden>换角色</button>
+          <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q6 3 2 5V20Q6 18 12 21Q18 18 22 20V5Q18 3 12 6V21"/></svg>读道德经</a>
+        </div>
+      </div>
+      <noscript>请打开浏览器的 JavaScript 选项，开启故事。</noscript>
+    </section>
+    <section id="scene" hidden></section>
+    <div class="toolbar">
+      <button class="circle" id="back" aria-label="返回" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19" /></svg>
+      </button>
+      <button class="circle" id="phonetic" aria-label="显示拼音" aria-pressed="false" hidden>拼</button>
+      <button class="circle" id="voice" aria-label="朗读" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9H7L12 4V20L7 15H3Z" /><path d="M16 8Q19 12 16 16M19 5Q25 12 19 19"/></svg>
+      </button>
+    </div>
+  </main>
+  <dialog id="drawer" aria-labelledby="drawer-title"></dialog>
+  <audio id="reading" preload="none" playsinline src="/audio/daodejing-xiaoxiao.mp3"></audio>
+  <div id="message" role="status"></div>
+  <script id="book" type="application/json" is:inline set:html={JSON.stringify(book).replace(/</g, '\\u003c')} />
+  <script>import '../../scripts/yinian';</script>
+</body>
+</html>

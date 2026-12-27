@@ -19,7 +19,8 @@
     "check:pinyin": "node --experimental-strip-types scripts/validate-tao-pinyin.mjs",
     "check:readings": "node --experimental-strip-types scripts/validate-tao-readings.mjs",
     "check:image-maker": "npm run check:data",
-    "check:reader": "node --experimental-strip-types scripts/test-chapter-reader.mjs",
+    "check:reader": "node --experimental-strip-types scripts/test-chapter-reader.mjs && npm run check:yinian",
+    "check:yinian": "node --experimental-strip-types scripts/test-yinian.mjs",
     "check:audio": "node --experimental-strip-types scripts/test-audio.mjs"
   },
   "dependencies": {

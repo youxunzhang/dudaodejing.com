@@ -14,8 +14,14 @@ const { chapter } = Astro.props as { chapter: ReadingChapter };
 const pinyinParagraphs = chapter.original.map(annotateSimplifiedPinyin);
 const previous = readingChapters[chapter.number - 2];
 const next = readingChapters[chapter.number];
-const title = `道德经第${chapter.number}章：${chapter.featuredQuote}｜原文、翻译与注释 · 读道德经`;
-const description = `《道德经》第${chapter.number}章“${chapter.featuredQuote}”：阅读原文、简体拼音、注释与白话译文，对照王弼本、河上公本和帛书合校本，附王弼、苏辙古注。${chapter.translation.slice(0, 40)}`;
+const opening = pinyinParagraphs[0].map(token => token.character).join('').split(/[，。；：﹕！？「]/u)[0].trim();
+const chapterHeading = chapter.featuredQuote.startsWith(opening) ? chapter.featuredQuote : opening || chapter.featuredQuote;
+const title = `道德经第${chapter.number}章 ${chapterHeading}｜原文、译文与注释`;
+const firstTranslationSentence = chapter.translation.match(/^.+?[。！？]/u)?.[0] ?? chapter.translation;
+const translationExcerpt = firstTranslationSentence.length > 65
+  ? `${firstTranslationSentence.slice(0, 64).replace(/[，、；：\s]+$/u, '')}…`
+  : firstTranslationSentence;
+const description = `《道德经》第${chapter.number}章「${chapterHeading}」。白话译文：${translationExcerpt} 附原文、拼音及王弼、苏辙古注。`;
 const sections = [['original', '原文'], ['quotes', '本章名句'], ['simplified-pinyin', '简体原文与拼音'], ['versions', '三版本对照'], ['notes', '注释'], ['translation', '译文'], ['wang-bi', '王弼《道德经注》'], ['su-zhe', '苏辙《老子解》']];
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, inLanguage: 'zh-CN', url: `${SITE.url}${chapter.href}`, author: { '@type': 'Organization', name: SITE.name, url: SITE.url }, isPartOf: { '@type': 'Book', name: '道德经' } },
@@ -37,7 +43,12 @@ const jsonLd = [
           {chapter.keywords.map((keyword) => <span class="chapter-keyword">#{keyword}</span>)}
           <a class="chapter-quote-tag" href="#quotes" aria-label={`本章名句：${chapter.featuredQuote}`}>#{chapter.featuredQuote}</a>
         </div>
-        <p class="eyebrow">{chapter.number <= 37 ? '道经' : '德经'} · 第 {chapter.number} / 81 章</p><h1>道德经第{chapter.number}章<span>{chapter.title}</span></h1><p>原文 · 本章名句 · 简体拼音 · 注释 · 白话译文 · 历代注解</p>
+        <p class="eyebrow">{chapter.number <= 37 ? '道经' : '德经'} · 第 {chapter.number} / 81 章</p>
+        <h1>道德经第{chapter.number}章 <span>{chapterHeading}</span></h1>
+        <div class="button-row chapter-reading-actions">
+          <a class="button" href="#translation">看白话译文</a>
+          <a class="button" href={`/#chapter-${chapter.number}`}>跟读第{chapter.number}章</a>
+        </div>
       </header>
       <nav class="chapter-nav chapter-nav-top" aria-label="顶部章节导航">
         {previous ? <a href={previous.href} rel="prev">← 第{previous.number}章<br />{previous.title}</a> : <span></span>}

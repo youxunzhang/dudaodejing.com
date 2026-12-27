@@ -207,8 +207,15 @@ if (root) {
   }
   pinyin.addEventListener('click', () => toggle(pinyin, 'hide-pinyin'));
   translation.addEventListener('click', () => toggle(translation, 'hide-translation'));
+  const scriptGlyphs = [...root.querySelectorAll<HTMLElement>('[data-traditional]')].flatMap(glyph => {
+    const text = glyph.firstChild;
+    return text instanceof Text ? [{ text, simplified: text.data, traditional: glyph.dataset.traditional! }] : [];
+  });
   function applyScript() {
-    root!.querySelectorAll<HTMLElement>('.reader-glyph').forEach(glyph => { glyph.textContent = script.value === 'traditional' ? glyph.dataset.traditional! : glyph.dataset.simplified!; });
+    const useTraditional = script.value === 'traditional';
+    for (const glyph of scriptGlyphs) {
+      glyph.text.data = useTraditional ? glyph.traditional : glyph.simplified;
+    }
   }
   script.addEventListener('change', () => { applyScript(); save(); });
   size.addEventListener('input', () => { document.documentElement.style.setProperty('--reader-font-size', `${size.value}px`); save(); });
