@@ -52,14 +52,14 @@ const jsonLd = [
           <a href="/zh/daodejing/">全文与注释</a>
           <a href="/zh/pinyin/">拼音跟读</a>
           <a href="/daodejing/">全文朗读</a>
-          <a href="/zh/yinian/" class="story-link">一念之间</a>
+          <a href="/zh/yinian/" class="story-link">道德经游戏</a>
           <a href="/zh/explore/">网站导航</a>
           <a class="language-link" href="/en/" hreflang="en">English</a>
         </nav>
       </aside>
       <button class="directory-backdrop" data-close-directory aria-label="关闭目录遮罩" tabindex="-1"></button>
       <main class="reader-workspace" id="reading-pane" tabindex="-1">
-        <header class="reader-topbar"><div class="topbar-title"><button class="icon-button open-directory" data-open-directory aria-label="打开章节目录" aria-controls="reader-directory" aria-expanded="false"><ReaderIcon name="menu" /></button><h1>读道德经 <span>自选章节阅读</span></h1></div><div class="topbar-actions"><a class="story-link" href="/zh/yinian/" aria-label="一念之间，亲子故事游戏">一念之间</a><button class="chapter-picker-open" data-open-chapter-picker aria-label="选章节" aria-haspopup="dialog" aria-controls="quick-chapter-picker" disabled>选章节 <span class="current-chapter-number" data-current-chapter-number>1</span><span aria-hidden="true">⌄</span></button><a class="reading-mode-link" data-notes-link href="/zh/daodejing/1/">查看注释与古注 ↗</a></div></header>
+        <header class="reader-topbar"><div class="topbar-title"><button class="icon-button open-directory" data-open-directory aria-label="打开章节目录" aria-controls="reader-directory" aria-expanded="false"><ReaderIcon name="menu" /></button><h1>读道德经 <span>自选章节阅读</span></h1></div><div class="topbar-actions"><a class="story-link" href="/zh/yinian/">道德经游戏</a><button class="chapter-picker-open" data-open-chapter-picker aria-label="选章节" aria-haspopup="dialog" aria-controls="quick-chapter-picker" disabled>选章节 <span class="current-chapter-number" data-current-chapter-number>1</span><span aria-hidden="true">⌄</span></button><a class="reading-mode-link" data-notes-link href="/zh/daodejing/1/">查看注释与古注 ↗</a></div></header>
         <div class="reader-scroll" data-reader-scroll>
           {chapters.map(chapter => <article class="reader-chapter" id={`chapter-${chapter.number}`} data-reader-chapter={chapter.number} aria-labelledby={`reader-heading-${chapter.number}`}>
             <header class="chapter-intro"><p class="reader-eyebrow">{chapter.number <= 37 ? '道经' : '德经'} · 八十一章之 {String(chapter.number).padStart(2, '0')}</p><h2 id={`reader-heading-${chapter.number}`}>{chapter.label}</h2><p class="chapter-subtitle">{chapter.title}<span>先读原文，再慢慢体会。</span></p></header>
