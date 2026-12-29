@@ -1,0 +1,373 @@
+@font-face {
+  font-family: "Maze Ink";
+  src: url("/yinian/maze/maze-ink.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  color: #253d32;
+  background: #f7efdf;
+  font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ink: #173c32;
+  --muted: #58685a;
+  --line: #d8c9a8;
+  --paper: #fff8e9;
+  --jade: #174d3d;
+  --gold: #d3af60;
+  --rust: #9f4835;
+  --brush: "Maze Ink", KaiTi, STKaiti, serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body, h1, h2, p, blockquote { margin: 0; }
+body {
+  min-width: 300px;
+  background: radial-gradient(ellipse at 19% 5%, #fffaf0, transparent 64%), linear-gradient(#f8f1e3, #eee4ce);
+  min-height: 100vh;
+}
+button, a { color: inherit; touch-action: manipulation; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid #a9542b;
+  outline-offset: 4px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.masthead {
+  width: min(1260px, calc(100% - 48px));
+  margin: auto;
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.site-brand, .back-link {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 40px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.site-brand span {
+  background: var(--ink);
+  color: var(--paper);
+  font: 22px/30px var(--brush);
+  width: 30px;
+  text-align: center;
+  border-radius: 7px;
+}
+.back-link { color: #3b5a49; }
+.back-link span { font: 26px/.6 Georgia, serif; }
+.back-link:hover, .site-brand:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.maze { max-width: 1260px; width: calc(100% - 48px); margin: auto; padding-bottom: 28px; }
+.intro { padding: 27px 0 23px; }
+.intro h1 {
+  font: 400 clamp(54px, 7vw, 93px)/1 var(--brush);
+  letter-spacing: .04em;
+  color: var(--ink);
+}
+.intro p { font-size: clamp(15px, 1.6vw, 18px); margin-top: 10px; color: var(--muted); }
+.game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 325px);
+  grid-template-rows: auto 1fr;
+  gap: 18px 22px;
+  grid-template-areas: "map settings" "map guide";
+  align-items: start;
+}
+.map-panel, .settings, .guide {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 21px;
+}
+.map-panel {
+  grid-area: map;
+  overflow: hidden;
+  box-shadow: 0 11px 26px #70512820;
+}
+.map-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 19px;
+  min-height: 51px;
+}
+.map-heading h2 { font-family: KaiTi, STKaiti, serif; font-size: 26px; color: var(--ink); }
+.reset {
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: #fffdf2;
+  padding: 5px 13px;
+  min-height: 34px;
+  font-size: 14px;
+}
+.reset span { font-size: 17px; }
+.reset:hover { border-color: var(--jade); }
+.board {
+  aspect-ratio: 4 / 3;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #c2d39e;
+  touch-action: none;
+  user-select: none;
+}
+.board:focus-visible { outline-offset: -5px; }
+.map-painting, .markers, #routes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.map-painting { object-fit: fill; }
+.plot { position: absolute; inset: 24% 13% 16% 16%; pointer-events: none; }
+.landmark, .map-seal, .player {
+  position: absolute;
+  translate: -50% -50%;
+  text-align: center;
+}
+.landmark {
+  z-index: 1;
+  white-space: nowrap;
+  color: #fff8e7;
+  background: var(--jade);
+  border: 1px solid #efd08a;
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: clamp(11px, 1.4vw, 15px);
+  font-weight: 650;
+  box-shadow: 0 2px 4px #2037235c;
+}
+.start { margin-top: 19px; }
+.gate { margin-top: -15px; background: #a34f37; }
+.board[data-unlocked="true"] .gate {
+  background: #175441;
+  box-shadow: 0 0 12px 3px #ffe899;
+}
+.player {
+  z-index: 3;
+  width: clamp(25px, var(--token, 8%), 58px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 2px solid white;
+  border-radius: 50%;
+  outline: 2px solid #b18a39;
+  box-shadow: 0 2px 5px #26473a90;
+  transition: top .14s ease-out, left .14s ease-out;
+}
+.map-instruction {
+  color: var(--muted);
+  padding: 11px 16px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.settings, .guide { padding: 20px; }
+.settings { grid-area: settings; }
+.settings h2, .guide h2 { color: var(--ink); font-size: 16px; font-weight: 750; }
+.levels, .roles { display: grid; gap: 6px; margin: 9px 0 15px; }
+.levels { grid-template-columns: repeat(3, 1fr); }
+.roles { grid-template-columns: repeat(2, 1fr); margin-bottom: 0; }
+.levels button, .roles button {
+  position: relative;
+  color: var(--ink);
+  background: #fffdf4;
+  border: 1px solid #ded3b9;
+  min-height: 50px;
+  min-width: 0;
+  padding: 3px 2px;
+  border-radius: 10px;
+  font-size: clamp(12px, 1.3vw, 14px);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.levels button small { display: block; font-size: 11px; margin: 3px auto 0; color: #635d48; font-weight: 500; }
+.levels button[data-done="true"]::after {
+  content: '✓';
+  color: #fff8e7;
+  background: var(--rust);
+  position: absolute;
+  top: -5px;
+  right: -3px;
+  width: 17px;
+  height: 17px;
+  line-height: 17px;
+  border-radius: 50%;
+}
+.roles button { display: flex; justify-content: center; align-items: center; gap: 5px; padding-inline: 4px; }
+.roles img, .deer img { border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.roles img { width: 32px; height: 32px; }
+.levels button[aria-pressed="true"], .roles button[aria-pressed="true"] {
+  border-color: #507766;
+  box-shadow: inset 0 0 0 1px #507766;
+  background: #e3eee0;
+}
+.levels button:hover, .roles button:hover { border-color: var(--jade); }
+
+.guide { grid-area: guide; display: grid; align-content: start; gap: 17px; }
+.collection h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.collection h2 span { color: var(--rust); font: 700 21px/.95 Georgia, serif; }
+.seals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 10px; }
+.seal-slot {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  padding: 7px 3px;
+  border-radius: 9px;
+  border: 1px solid #ebdec0;
+  background: #fbf2df;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.seal-mark {
+  --seal: #30697a;
+  display: inline-grid;
+  place-items: center;
+  width: 35px;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: var(--seal);
+  color: #fff9e7;
+  border: 1.5px solid #fade9d;
+  outline: 1px solid var(--seal);
+  box-shadow: inset 0 0 0 2px #ffffff25;
+  font: 700 20px/1 KaiTi, STKaiti, serif;
+}
+.seal-mark.green { --seal: #306345; }
+.seal-mark.red { --seal: #a34f37; }
+.seal-slot:not([data-found="true"]) .seal-mark { opacity: .48; filter: saturate(.68); }
+.seal-slot[data-found="true"] { background: #f4e7bc; border-color: #c8a254; }
+.seal-slot[data-found="true"] .seal-mark { animation: acquired .32s ease-out; }
+@keyframes acquired { 50% { transform: rotate(-9deg) scale(1.19); } }
+.map-seal { z-index: 2; width: clamp(19px, calc(var(--map-seal, 25px) + 1vw), 39px); font-size: clamp(12px, 1.9vw, 22px); box-shadow: 0 2px 6px #403c4d80; }
+
+.deer { display: flex; align-items: center; gap: 10px; }
+.deer img { border: 1px solid #c9ad72; padding: 2px; background: #fff9ef; }
+.deer p { font-size: 14px; line-height: 1.55; color: #415b4a; min-height: 2.8em; }
+.guide-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 40px);
+  grid-template-areas: ". up ." "left down right";
+  gap: 4px;
+}
+.dpad button {
+  height: 40px;
+  border: 1px solid #9cae98;
+  border-radius: 9px;
+  background: #eff2df;
+  color: var(--ink);
+  font: 700 22px/1 system-ui, sans-serif;
+  box-shadow: 0 2px 2px #1b452c15;
+}
+.dpad button[data-blocked="true"] { background: #f3eee1; border-color: #d9cfb9; color: #747268; }
+.dpad button:hover { border-color: var(--jade); }
+.dpad button:active { transform: translateY(1px); }
+.dpad button[data-move="up"] { grid-area: up; }
+.dpad button[data-move="down"] { grid-area: down; }
+.dpad button[data-move="left"] { grid-area: left; }
+.dpad button[data-move="right"] { grid-area: right; }
+.hint {
+  min-height: 42px;
+  border: 1px solid #367463;
+  border-radius: 99px;
+  background: var(--jade);
+  color: #fff9e9;
+  padding: 7px 13px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hint:hover { background: #21604f; }
+
+#finished {
+  width: min(calc(100% - 30px), 500px);
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid var(--gold);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+}
+#finished::backdrop { background: #18362cb0; backdrop-filter: blur(3px); }
+.victory-art {
+  height: clamp(134px, 29dvh, 240px);
+  background: center 5% / cover url("/yinian/maze/castle-map.webp");
+}
+.victory-copy { padding: 22px 14px; }
+.victory-copy h2 { font: 400 clamp(38px, 9vw, 64px)/1 var(--brush); }
+.victory-copy p { margin: 8px 0 16px; }
+.victory-copy blockquote {
+  margin: 1em auto;
+  padding: 10px;
+  border-inline: 1px solid var(--line);
+  width: fit-content;
+  font: 600 21px/1.4 KaiTi, STKaiti, serif;
+}
+.victory-copy cite { display: block; font: 12px/1.4 system-ui, sans-serif; color: var(--muted); }
+.victory-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; }
+#play-again { border-radius: 99px; background: #fffdf4; border: 1px solid var(--line); padding: 7px 14px; min-height: 42px; }
+.noscript { padding: 12px; color: var(--rust); text-align: center; }
+
+@media (max-width: 960px) {
+  .game-layout { grid-template-columns: minmax(0, 1fr) 254px; gap: 12px; }
+  .settings, .guide { padding: 13px; }
+  .guide-actions { gap: 5px; }
+}
+@media (max-width: 730px) {
+  .masthead, .maze { width: min(calc(100% - 22px), 540px); }
+  .masthead { min-height: 53px; }
+  .intro { padding: 16px 0 13px; }
+  .intro h1 { font-size: clamp(52px, 13vw, 75px); }
+  .intro p { margin-top: 5px; font-size: 14px; }
+  .game-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "settings" "map" "guide"; gap: 9px; }
+  .settings { padding: 8px; display: grid; grid-template-columns: 1.2fr 1fr; align-items: start; gap: 4px 7px; border-radius: 14px; }
+  .settings h2 { font-size: 13px; }
+  #role-heading { grid-column: 2; grid-row: 1; }
+  .levels, .roles { margin: 0; gap: 4px; }
+  .levels button { font-size: clamp(11px, 2.7vw, 14px); min-height: 44px; }
+  .levels button small { font-size: 10px; margin-top: 2px; }
+  .roles button { font-size: clamp(10px, 2.65vw, 13px); display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 44px; }
+  .roles img { width: 21px; height: 21px; }
+  .map-heading { padding: 5px 12px; min-height: 42px; }
+  .map-heading h2 { font-size: 20px; }
+  .map-panel { border-radius: 15px; }
+  .map-instruction { padding: 7px 8px; font-size: 11px; }
+  .plot { inset: 24% 12% 15% 14%; }
+  .map-seal { width: clamp(16px, 5.9vw, 25px); border-radius: 5px; }
+  .landmark { padding: 2px 6px; }
+  .player { width: clamp(22px, var(--token, 8%), 43px); }
+  .guide { grid-template-columns: 1fr auto; padding: 9px; gap: 7px 9px; border-radius: 14px; }
+  .guide h2 { font-size: 13px; }
+  .collection { min-width: 0; }
+  .seals { gap: 4px; margin-top: 6px; }
+  .seal-slot { padding: 4px 2px; font-size: 10px; gap: 3px; }
+  .seal-slot .seal-mark { width: 24px; font-size: 15px; border-radius: 5px; }
+  .guide-actions { grid-column: 2; grid-row: span 2; display: grid; justify-items: center; align-content: center; }
+  .guide .hint { min-height: 36px; }
+  .dpad { grid-template-columns: repeat(3, 44px); }
+  .dpad button { height: 44px; }
+  .deer { gap: 6px; align-items: center; }
+  .deer img { width: 34px; height: 34px; }
+  .deer p { font-size: 11px; min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player, .seal-slot[data-found="true"] .seal-mark { transition: none; animation: none; }
+}

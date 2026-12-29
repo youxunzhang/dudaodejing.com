@@ -47,6 +47,8 @@ h1 span{display:grid;place-items:center;position:absolute;right:-.89em;bottom:15
 #begin{width:min(78vw,380px);font-size:clamp(26px,min(7.8vw,4.2dvh),39px);letter-spacing:.12em}
 .small-links,.small-links>*{display:flex;align-items:center;justify-content:center;gap:.45em;color:#103b34;font-size:clamp(16px,2.4dvh,22px);font-weight:bold;min-height:40px}
 .small-links{gap:1.4em}
+.small-links .maze-link{background:#fff8e6dc;border:1px solid #be9b55;border-radius:99px;padding:.2em .65em;box-shadow:0 2px 4px #675a3529}
+@media(max-width:360px){.small-links{gap:.65em}#change{padding-right:.55em}}
 #change{border-right:1px solid #52796b;padding-right:1.3em}
 .circle{width:44px;aspect-ratio:1;flex-shrink:0;font-size:20px;font-weight:bold}
 .toolbar{position:absolute;z-index:2;top:var(--edge);left:3.5%;right:3.5%;display:flex;gap:7px;pointer-events:none;justify-content:flex-end}

@@ -1,0 +1,120 @@
+---
+import GoogleTagManager from '../../../components/GoogleTagManager.astro';
+import { SITE } from '../../../config';
+import { characters, levels, seals } from '../../../data/yinian-maze';
+import '../../../styles/yinian-maze.css';
+
+const title = '山河寻宝｜一念之间亲子迷宫游戏';
+const description = '冰雪公主、青衣道童和小白鹿邀你走进水墨寻宝地图。三座迷宫可自由挑战，收集宝印，再出发去山顶城堡。';
+const canonical = new URL('/zh/yinian/maze/', SITE.url).href;
+const image = new URL('/yinian/maze/castle-map.webp', SITE.url).href;
+const controls = [['up', '↑', '上'], ['left', '←', '左'], ['down', '↓', '下'], ['right', '→', '右']] as const;
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f6edda" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href="/favicon.svg" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={image} />
+  <GoogleTagManager />
+</head>
+<body>
+  <header class="masthead">
+    <a class="site-brand" href="/"><span aria-hidden="true">道</span>读道德经</a>
+    <a class="back-link" href="/zh/yinian/"><span aria-hidden="true">‹</span> 返回一念之间</a>
+  </header>
+  <main class="maze">
+    <header class="intro">
+      <h1>山河寻宝</h1>
+      <p>沿小路收集三枚宝印，再去山顶城堡。</p>
+    </header>
+
+    <div class="game-layout">
+      <section class="settings" aria-labelledby="level-heading">
+        <h2 id="level-heading">选地图</h2>
+        <div class="levels">
+          {levels.map((level, index) => (
+            <button type="button" data-level={index} aria-pressed={index === 0}>
+              {level.name}<small>{['入门', '进阶', '挑战'][index]}</small>
+            </button>
+          ))}
+        </div>
+        <h2 id="role-heading">选角色</h2>
+        <div class="roles" aria-labelledby="role-heading" role="group">
+          {characters.map(character => (
+            <button type="button" data-role={character.id} aria-pressed={character.id === 'girl'}>
+              <img src={`/yinian/maze/${character.id}.webp`} alt="" width="38" height="38" />
+              {character.name}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section class="map-panel" aria-labelledby="map-title">
+        <div class="map-heading">
+          <h2 id="map-title">{levels[0].name}</h2>
+          <button type="button" id="reset" class="reset"><span aria-hidden="true">↻</span> 重来</button>
+        </div>
+        <div class="board" id="board" tabindex="0" role="group" aria-label="寻宝地图" aria-describedby="how">
+          <img class="map-painting" src="/yinian/maze/castle-map.webp" alt="" width="1440" height="1080" fetchpriority="high" />
+          <div class="plot" id="plot" aria-hidden="true">
+            <canvas id="routes"></canvas>
+            <div class="markers" id="markers"></div>
+            <img id="player" class="player" src="/yinian/maze/girl.webp" alt="" width="56" height="56" />
+          </div>
+        </div>
+        <p class="map-instruction" id="how">点相邻的路格、轻扫地图，或按方向键移动。</p>
+      </section>
+
+      <aside class="guide" aria-label="寻宝道具和方向键">
+        <div class="collection">
+          <h2>宝印 <span id="treasure-count">0 / 3</span></h2>
+          <div class="seals">
+            {seals.map(seal => (
+              <div class="seal-slot" data-slot={seal.key}>
+                <span class={`seal-mark ${seal.color}`} aria-hidden="true">{seal.mark}</span>
+                <span>{seal.name}<span class="sr-only" data-seal-state>未收集</span></span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="deer">
+          <img src="/yinian/maze/deer.webp" alt="" width="54" height="54" />
+          <p id="trail-message" role="status" aria-live="polite">从石桥出发，先找一枚宝印吧！</p>
+        </div>
+        <div class="guide-actions">
+          <div class="dpad" role="group" aria-label="方向键">
+            {controls.map(([direction, arrow, label]) => (
+              <button type="button" data-move={direction} aria-label={`向${label}走`}>{arrow}</button>
+            ))}
+          </div>
+          <button type="button" class="hint" id="hint">小鹿带路</button>
+        </div>
+      </aside>
+    </div>
+    <noscript><p class="noscript">请开启浏览器的 JavaScript 后进入迷宫。</p></noscript>
+  </main>
+  <dialog id="finished" aria-labelledby="finished-title">
+    <div class="victory-art" aria-hidden="true"></div>
+    <div class="victory-copy">
+      <h2 id="finished-title">找到城堡啦！</h2>
+      <p>三枚宝印都集齐了。</p>
+      <blockquote>千里之行，始于足下。<cite>《道德经》第六十四章</cite></blockquote>
+      <div class="victory-actions">
+        <button id="play-again" type="button">再玩一次</button>
+        <button class="hint" id="next-level" type="button">下一张地图</button>
+      </div>
+    </div>
+  </dialog>
+  <script>import '../../../scripts/yinian-maze';</script>
+</body>
+</html>
