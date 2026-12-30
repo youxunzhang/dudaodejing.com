@@ -35,6 +35,19 @@
 .reader-site-links a{display:flex;align-items:center;min-height:32px;font-size:11px;white-space:nowrap}
 .reader-site-links a:hover{text-decoration:underline;text-underline-offset:3px}
 .reader-site-links .story-link,.reader-topbar .story-link{color:#206554;font-weight:600}
-.reader-topbar .story-link{font:600 12px/1.4 system-ui,sans-serif;white-space:nowrap;text-decoration:none;padding-block:10px}
-.reader-topbar .story-link:hover{text-decoration:underline}
-@media(max-width:359px){.reader-topbar .story-link{display:none}}
+.reader-topbar :is(.story-link,.bookstore-link){font:600 12px/1.4 system-ui,sans-serif;white-space:nowrap;text-decoration:none;padding-block:12px}
+.reader-topbar .bookstore-link{color:#983529}
+.reader-topbar :is(.story-link,.bookstore-link):hover{text-decoration:underline;text-underline-offset:4px}
+@media(min-width:701px) and (max-width:840px){.topbar-actions{gap:12px}.reader-topbar{gap:8px;padding-inline:16px}}
+@media(max-width:410px){
+  .reader-topbar{padding-inline:9px;gap:4px}
+  .topbar-title{gap:3px;white-space:nowrap}
+  .topbar-actions{gap:8px}
+  .chapter-picker-open{gap:4px;padding-inline:6px}
+}
+@media(max-width:359px){
+  .reader-topbar{padding-inline:5px}
+  .reader-topbar :is(.story-link,.bookstore-link),.reader-topbar h1{font-size:11px;letter-spacing:0}
+  .topbar-actions{gap:6px}
+  .chapter-picker-open{padding-inline:4px}
+}

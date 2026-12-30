@@ -1,0 +1,166 @@
+---
+import GoogleTagManager from '../../components/GoogleTagManager.astro';
+import { SITE } from '../../config';
+import { purchaseUrl, sections, shelf } from '../../data/bookstore';
+import '../../styles/bookstore.css';
+
+const title = '道德经书馆｜购买道德经，精选入门、精读与亲子读本';
+const description = `《道德经》哪个版本适合你？从初读入门、名家精读、亲子共读到日常修习，比较${shelf.length}本纸质书的注译、开本、适读人群与参考价格，选好后前往京东购买。`;
+const url = new URL('/zh/bookstore/', SITE.url).href;
+const image = new URL('/images/bookstore/library.webp', SITE.url).href;
+const filters = ['全部书籍', ...sections];
+const icons = [
+  'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  'M6 4h11a3 3 0 0 1 3 3v11M6 4a3 3 0 0 0-3 3v2h4M7 18V7a3 3 0 0 0-1-3M7 18a3 3 0 0 1-3 3h13a3 3 0 0 0 3-3v-2H7M11 8h5M11 12h3',
+  'M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M2 20v-2a6.5 6.5 0 0 1 11-4.7M20 11a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M13 20a4.5 4.5 0 0 1 9 0',
+  'M14 5l5 5M8 12 17 3a2.8 2.8 0 0 1 4 4l-9 9zM8 12c-5 0-3 6-6 9 5 0 10-1 10-5',
+];
+const schema = {
+  '@context': 'https://schema.org', '@type': 'CollectionPage', url, name: title, description,
+  inLanguage: 'zh-CN', isPartOf: { '@id': `${SITE.url}/#website` },
+  mainEntity: {
+    '@type': 'ItemList', numberOfItems: shelf.length,
+    itemListElement: shelf.map((book, index) => ({
+      '@type': 'ListItem', position: index + 1,
+      item: { '@type': 'Book', name: book.title, description: book.edition, inLanguage: 'zh-CN',
+        image: new URL(`/images/bookstore/${book.sku}.webp`, SITE.url).href, url: `${url}#book-${book.sku}` },
+    })),
+  },
+};
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="preload" href="/images/bookstore/title.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content="山水之间的临江书馆" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
+    <GoogleTagManager />
+  </head>
+  <body>
+    <header class="mast wrap">
+      <a class="brand" href="/"><span aria-hidden="true">道</span>读道德经</a>
+      <nav aria-label="网站导航">
+        <a href="/">读经首页</a>
+        <a href="/zh/yinian/">道德经游戏</a>
+        <a href="/zh/bookstore/" aria-current="page">购买道德经</a>
+      </nav>
+    </header>
+    <main>
+      <header class="landscape">
+        <h1>道德经书馆<span aria-hidden="true">精选</span></h1>
+        <p>择一本好书，静下心来，慢慢读。</p>
+      </header>
+      <div class="wrap">
+        <div class="filters" role="group" aria-label="按阅读需求选书" hidden>
+          {filters.map((name,i) => (
+            <button type="button" data-filter={i ? name : ''} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls="shelf">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[i]} /></svg>
+              {name}
+            </button>
+          ))}
+        </div>
+        <div class="notice">
+          <span class="count" role="status" aria-live="polite">共 {shelf.length} 本</span>
+          <p><span>广告</span>部分购书链接含佣金，价格以京东为准。</p>
+        </div>
+        <section class="shelf" id="shelf" aria-label="纸质书选购">
+          {shelf.map((book,i) => (
+            <article id={`book-${book.sku}`} data-category={book.category}>
+              <div class="display">
+                <span class="category">{book.category}</span>
+                <img src={`/images/bookstore/${book.sku}.webp`} alt={`《${book.title}》封面`} loading={i<3 ? 'eager' : 'lazy'} />
+              </div>
+              <div class="copy">
+                <h2>{book.title}</h2>
+                <p class="credit">{book.credit}</p>
+                <p class="reason">{book.reason}</p>
+                <button class="more" type="button" aria-haspopup="dialog" aria-controls="details" aria-label={`查看《${book.title}》版本介绍及适合人群`} hidden>
+                  版本介绍 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                </button>
+                <div class="extra">
+                  <h3>适合人群</h3><p>{book.audience}</p>
+                  <h3>版本介绍</h3><p>{book.edition}</p>
+                </div>
+                <div class="purchase">
+                  <span class="price">约 <strong>¥{book.price}</strong></span>
+                  <a href={purchaseUrl(book)} data-mobile={book.promotion ? undefined : `https://item.m.jd.com/product/${book.sku}.html`}
+                    target="_blank" rel="sponsored nofollow noopener" aria-label={`去京东购买《${book.title}》（新窗口）`}>
+                    去京东购买 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </section>
+      </div>
+    </main>
+    <footer class="wrap">
+      <a href="/">返回读经首页</a><a href="/zh/books/">更多推荐书目</a><a href="/zh/compare/">古本对照</a>
+    </footer>
+    <dialog id="details" aria-labelledby="detail-heading">
+      <form method="dialog"><button aria-label="关闭版本介绍" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5" /></svg>
+      </button></form>
+      <div class="detail-body"></div>
+      <p class="disclaimer">广告 · 通过部分链接购买，本站可能获得佣金。价格以京东为准。</p>
+    </dialog>
+    <script>
+      const list = document.querySelectorAll<HTMLElement>('#shelf article');
+      const group = document.querySelector<HTMLElement>('.filters')!;
+      const filters = group.querySelectorAll('button');
+      const count = document.querySelector<HTMLElement>('.count')!;
+      const modal = document.querySelector<HTMLDialogElement>('#details')!;
+      const content = modal.querySelector<HTMLElement>('.detail-body')!;
+      function filter(active: HTMLButtonElement) {
+        let total = 0;
+        for (const button of filters) button.setAttribute('aria-pressed', String(button === active));
+        for (const book of list) {
+          book.hidden = !!active.dataset.filter && book.dataset.category !== active.dataset.filter;
+          if (!book.hidden) total++;
+        }
+        count.textContent = `共 ${total} 本`;
+      }
+      filters.forEach(button => button.addEventListener('click', () => filter(button)));
+      group.hidden = false;
+      for (const book of list) {
+        const link = book.querySelector('a')!;
+        // 只切换普通商品页。京粉短链在各设备上保持原样。
+        if (link.dataset.mobile && matchMedia('(max-width: 760px)').matches) link.href = link.dataset.mobile;
+        if (!modal.showModal) continue;
+        const more = book.querySelector<HTMLButtonElement>('.more')!;
+        const extra = book.querySelector<HTMLElement>('.extra')!;
+        extra.hidden = true;
+        more.hidden = false;
+        more.addEventListener('click', () => {
+          content.replaceChildren(...Array.from(book.children, node => node.cloneNode(true)));
+          content.querySelector('h2')!.id = 'detail-heading';
+          content.querySelector('.more')!.remove();
+          content.querySelector<HTMLElement>('.extra')!.hidden = false;
+          modal.showModal();
+          modal.scrollTop = 0;
+        });
+      }
+      modal.addEventListener('click', event => {
+        if (event.target === modal) modal.close();
+      });
+    </script>
+  </body>
+</html>
