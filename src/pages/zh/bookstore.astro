@@ -1,7 +1,7 @@
 ---
 import GoogleTagManager from '../../components/GoogleTagManager.astro';
 import { SITE } from '../../config';
-import { purchaseUrl, sections, shelf } from '../../data/bookstore';
+import { campaignUrl, sections, shelf } from '../../data/bookstore';
 import '../../styles/bookstore.css';
 
 const title = '道德经书馆｜购买道德经，精选入门、精读与亲子读本';
@@ -79,7 +79,7 @@ const schema = {
         </div>
         <div class="notice">
           <span class="count" role="status" aria-live="polite">共 {shelf.length} 本</span>
-          <p><span>广告</span>部分购书链接含佣金，价格以京东为准。</p>
+          <p><span>广告</span>通过链接购买，本站可能获得佣金。价格以京东为准。</p>
         </div>
         <section class="shelf" id="shelf" aria-label="纸质书选购">
           {shelf.map((book,i) => (
@@ -92,18 +92,21 @@ const schema = {
                 <h2>{book.title}</h2>
                 <p class="credit">{book.credit}</p>
                 <p class="reason">{book.reason}</p>
-                <button class="more" type="button" aria-haspopup="dialog" aria-controls="details" aria-label={`查看《${book.title}》版本介绍及适合人群`} hidden>
-                  版本介绍 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-                </button>
+                <div class="book-actions">
+                  <button class="more" type="button" aria-haspopup="dialog" aria-controls="details" aria-label={`查看《${book.title}》版本介绍及适合人群`} hidden>
+                    版本介绍 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                  </button>
+                  {!book.promotion && <button class="copy-title" type="button" data-title={book.title} aria-live="polite" hidden>复制书名</button>}
+                </div>
                 <div class="extra">
                   <h3>适合人群</h3><p>{book.audience}</p>
                   <h3>版本介绍</h3><p>{book.edition}</p>
                 </div>
                 <div class="purchase">
                   <span class="price">约 <strong>¥{book.price}</strong></span>
-                  <a href={purchaseUrl(book)} data-mobile={book.promotion ? undefined : `https://item.m.jd.com/product/${book.sku}.html`}
-                    target="_blank" rel="sponsored nofollow noopener" aria-label={`去京东购买《${book.title}》（新窗口）`}>
-                    去京东购买 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+                  <a href={book.promotion ?? campaignUrl} target="_blank" rel="sponsored nofollow noopener"
+                    aria-label={book.promotion ? `去京东购买《${book.title}》（新窗口）` : '打开京东补贴活动页（新窗口）'}>
+                    {book.promotion ? '去京东购买' : '京东补贴活动'} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
                   </a>
                 </div>
               </div>
@@ -120,7 +123,7 @@ const schema = {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5" /></svg>
       </button></form>
       <div class="detail-body"></div>
-      <p class="disclaimer">广告 · 通过部分链接购买，本站可能获得佣金。价格以京东为准。</p>
+      <p class="disclaimer">广告 · 通过链接购买，本站可能获得佣金。价格以京东为准。</p>
     </dialog>
     <script>
       const list = document.querySelectorAll<HTMLElement>('#shelf article');
@@ -140,10 +143,23 @@ const schema = {
       }
       filters.forEach(button => button.addEventListener('click', () => filter(button)));
       group.hidden = false;
+      // The edition dialog reuses a copy of the card.
+      document.addEventListener('click', async event => {
+        if (!(event.target instanceof HTMLButtonElement)) return;
+        const button = event.target;
+        const title = button.dataset.title;
+        if (!title) return;
+        try {
+          await navigator.clipboard.writeText(title);
+          button.textContent = '已复制';
+          setTimeout(() => { button.textContent = '复制书名'; }, 1600);
+        } catch {
+          window.prompt('请复制书名，到京东搜索', title);
+        }
+      });
       for (const book of list) {
-        const link = book.querySelector('a')!;
-        // 只切换普通商品页。京粉短链在各设备上保持原样。
-        if (link.dataset.mobile && matchMedia('(max-width: 760px)').matches) link.href = link.dataset.mobile;
+        const copyTitle = book.querySelector<HTMLButtonElement>('.copy-title');
+        if (copyTitle) copyTitle.hidden = false;
         if (!modal.showModal) continue;
         const more = book.querySelector<HTMLButtonElement>('.more')!;
         const extra = book.querySelector<HTMLElement>('.extra')!;
@@ -153,6 +169,8 @@ const schema = {
           content.replaceChildren(...Array.from(book.children, node => node.cloneNode(true)));
           content.querySelector('h2')!.id = 'detail-heading';
           content.querySelector('.more')!.remove();
+          const copy = content.querySelector('.copy-title');
+          if (copy) copy.textContent = '复制书名';
           content.querySelector<HTMLElement>('.extra')!.hidden = false;
           modal.showModal();
           modal.scrollTop = 0;

@@ -84,6 +84,10 @@ h2 {font:600 22px/1.45 var(--song);letter-spacing:.025em}
 .credit {color:var(--muted);font-size:13px;margin-top:4px}
 .reason,.extra p {font-size:14px;line-height:1.85;color:#524d44;margin-top:12px}
 .more {align-self:start;gap:2px;color:#705536;font-size:13px;margin:6px 0 14px;padding:4px 0}
+.book-actions {display:flex;align-items:baseline;flex-wrap:wrap}
+.copy-title {position:relative;z-index:2;font-size:13px;padding:6px 0;margin-left:auto;color:#316051}
+.copy-title:hover {text-decoration:underline;text-underline-offset:4px}
+.detail-body .copy-title {margin:6px 0 0}
 .more svg {width:14px;height:14px}
 .more::after {content:"";position:absolute;inset:0;z-index:1}
 .more:hover {color:var(--red);text-decoration:underline;text-underline-offset:4px}
@@ -163,6 +167,7 @@ dialog .display {height:180px}
   article .credit {font-size:11px;line-height:1.5}
   article .reason {font-size:12px;line-height:1.7;margin-top:8px}
   .more {font-size:12px;margin:2px 0 6px}
+  .copy-title {font-size:12px}
   article .purchase {gap:7px;padding-top:8px}
   article .price strong {font-size:21px}
   article .purchase a {font-size:13px;min-height:40px;padding:8px 6px;width:100%;gap:6px}
